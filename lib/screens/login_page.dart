@@ -390,6 +390,7 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
         height: 900,
         child: Stack(
           children: [
+            const Positioned.fill(child: CustomPaint(painter: _ArtworkLines())),
             Positioned(
               left: 90, top: 84, right: 20,
               child: Column(
@@ -674,7 +675,7 @@ class _ParcelPainter extends CustomPainter {
     final top = Path()..moveTo(3, 18)..lineTo(35, 5)..lineTo(67, 17)..lineTo(35, 32)..close();
     final left = Path()..moveTo(3, 18)..lineTo(35, 32)..lineTo(35, 65)..lineTo(3, 50)..close();
     final right = Path()..moveTo(35, 32)..lineTo(67, 17)..lineTo(67, 49)..lineTo(35, 65)..close();
-    canvas.drawOval(const Rect.fromLTWH(5, 51, 62, 15), Paint()..color = const Color(0x66000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+    canvas.drawOval(const Rect.fromLTWH(5, 51, 62, 15), Paint()..color = const Color(0x66000000)..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 5));
     canvas.drawPath(top, Paint()..color = const Color(0xFFF5D39A));
     canvas.drawPath(left, Paint()..shader = const LinearGradient(colors: [Color(0xFFE4AC65), Color(0xFFBA743B)]).createShader(const Rect.fromLTWH(3, 18, 32, 47)));
     canvas.drawPath(right, Paint()..shader = const LinearGradient(colors: [Color(0xFFBD763B), Color(0xFFE1A254)]).createShader(const Rect.fromLTWH(35, 17, 32, 48)));
@@ -717,7 +718,7 @@ class _AnimatedStockLine extends CustomPainter {
     final tangent = metric.getTangentForOffset(metric.length * t);
     if (tangent != null) {
       final point = tangent.position;
-      canvas.drawCircle(point, 10, Paint()..color = const Color(0x8054DFFF)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+      canvas.drawCircle(point, 10, Paint()..color = const Color(0x8054DFFF)..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 5));
       canvas.drawCircle(point, 7, Paint()..color = const Color(0xFF4DCBE9)..style = PaintingStyle.stroke..strokeWidth = 1.5);
       canvas.drawCircle(point, 4, Paint()..color = const Color(0xFFCDF8FF));
     }
@@ -725,4 +726,24 @@ class _AnimatedStockLine extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _AnimatedStockLine oldDelegate) => oldDelegate.motion != motion;
+}
+
+class _ArtworkLines extends CustomPainter {
+  const _ArtworkLines();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = const Color(0xA8EAC994)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3;
+    final curve = Path()
+      ..moveTo(-15, 610)
+      ..cubicTo(100, 480, 155, 560, 240, 405)
+      ..cubicTo(318, 260, 440, 245, 555, 305);
+    canvas.drawPath(curve, line);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArtworkLines oldDelegate) => false;
 }
