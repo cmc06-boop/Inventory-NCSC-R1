@@ -383,14 +383,11 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
         height: 900,
         child: Stack(
           children: [
-            const Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _ArtworkLines()))),
             Positioned(
-              left: 90, top: 84, right: 20,
+              left: 90, top: 153, right: 20,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _CubeMark(size: 61, color: Color(0xFFFFEBD3)),
-                  const SizedBox(height: 8),
                   const Text.rich(
                     TextSpan(text: 'Inventory ', children: [
                       TextSpan(text: 'System', style: TextStyle(color: Color(0xFFFF243A))),
@@ -402,16 +399,9 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text('Manage stock, suppliers, and movement in one place.',
+                  const Text('Manage stock, and movement in one place',
                     style: TextStyle(color: Color(0xFFF5EDE5), fontSize: 23, fontStyle: FontStyle.italic,
                       shadows: [Shadow(color: Colors.black87, blurRadius: 8)])),
-                  const SizedBox(height: 20),
-                  Container(width: 91, height: 5, decoration: BoxDecoration(
-                    color: const Color(0xFFF91B36), borderRadius: BorderRadius.circular(5))),
-                  const SizedBox(height: 9),
-                  const Text('ILLUSTRATIVE PREVIEW  •  SAMPLE VALUES',
-                    style: TextStyle(color: Color(0xFFE2D7C9), fontSize: 11, letterSpacing: 1.3,
-                      fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
@@ -445,7 +435,9 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
             ),
             Positioned(
               left: 405, top: 452, width: 555, height: 185,
-              child: RepaintBoundary(child: _InventoryGlass(
+              child: _HoverMetricCard(
+                accent: const Color(0xFFE4C9B6),
+                child: _InventoryGlass(
                 accent: const Color(0xFFE4C9B6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -796,24 +788,4 @@ class _AnimatedStockLine extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _AnimatedStockLine oldDelegate) => oldDelegate.motion != motion;
-}
-
-class _ArtworkLines extends CustomPainter {
-  const _ArtworkLines();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final line = Paint()
-      ..color = const Color(0xA8EAC994)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.3;
-    final curve = Path()
-      ..moveTo(-15, 610)
-      ..cubicTo(100, 480, 155, 560, 240, 405)
-      ..cubicTo(318, 260, 440, 245, 555, 305);
-    canvas.drawPath(curve, line);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ArtworkLines oldDelegate) => false;
 }
