@@ -44,11 +44,15 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _submit() async {
+    if (busy) return;
+    if (widget.setup && password.text.length < 12) {
+      setState(() => error = 'Use at least 12 characters.');
+      return;
+    }
     if (widget.previewOnly) {
       setState(() => error = 'Design preview only. No account changes are saved.');
       return;
     }
-    if (busy) return;
     setState(() {
       busy = true;
       error = null;
@@ -203,8 +207,6 @@ class _LoginPageState extends State<LoginPage> {
                   if (widget.setup) ...[
                     const SizedBox(height: 10),
                     _field('Confirm password', confirmation, Icons.lock_outline, secret: true, last: true),
-                    const SizedBox(height: 8),
-                    const Text('Use at least 12 characters.', style: TextStyle(color: muted, fontSize: 12)),
                   ],
                   if (error != null) ...[
                     const SizedBox(height: 10),
@@ -264,7 +266,7 @@ class _LoginPageState extends State<LoginPage> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Flexible(child: Text(
-                                        busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'LOGIN',
+                                        busy ? 'Please wait' : widget.setup ? 'Create' : 'LOGIN',
                                         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                                       )),
                                     ],
