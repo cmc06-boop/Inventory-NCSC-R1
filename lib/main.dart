@@ -40,6 +40,11 @@ class _InventoryAppState extends State<InventoryApp> {
       title: 'NCSC Region I Supply Inventory',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: const [Locale('en')],
+      builder: (context, child) => MaterialUiCompatibilityBridge(
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
