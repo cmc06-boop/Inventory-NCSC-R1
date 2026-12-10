@@ -7,10 +7,11 @@ import '../state/inventory_controller.dart';
 import '../theme/app_theme.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, required this.controller, required this.setup});
+  const LoginPage({super.key, required this.controller, required this.setup, this.previewOnly = false});
 
   final InventoryController controller;
   final bool setup;
+  final bool previewOnly;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -43,6 +44,10 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _submit() async {
+    if (widget.previewOnly) {
+      setState(() => error = 'Design preview only. No account changes are saved.');
+      return;
+    }
     if (busy) return;
     setState(() {
       busy = true;
