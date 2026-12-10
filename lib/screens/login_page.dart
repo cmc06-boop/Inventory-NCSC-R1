@@ -384,7 +384,7 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
         child: Stack(
           children: [
             Positioned(
-              left: 90, top: 153, right: 20,
+              left: 90, top: 193, right: 20,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -632,17 +632,9 @@ class _HoverMetricCardState extends State<_HoverMetricCard> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(23),
                   border: Border.all(
-                    color: widget.accent.withValues(alpha: _hovered ? 1 : 0),
+                    color: widget.accent.withValues(alpha: _hovered ? .95 : 0),
                     width: 1.8,
                   ),
-                  color: widget.accent.withValues(alpha: _hovered ? .07 : 0),
-                  boxShadow: [
-                    BoxShadow(
-                      color: widget.accent.withValues(alpha: _hovered ? .34 : 0),
-                      blurRadius: 14,
-                      spreadRadius: 1,
-                    ),
-                  ],
                 ),
               ),
             ),
