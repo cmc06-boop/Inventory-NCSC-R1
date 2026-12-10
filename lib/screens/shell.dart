@@ -83,17 +83,10 @@ class _InventoryShellState extends State<InventoryShell> {
                   decoration: const BoxDecoration(color: cream, border: Border(bottom: BorderSide(color: line))),
                   child: Row(
                     children: [
-                      Text('Supply Inventory  /  ${_label(controller.page)}', style: const TextStyle(color: muted, fontWeight: FontWeight.w600)),
                       const Spacer(),
                       const Icon(Icons.calendar_today_outlined, size: 16, color: muted),
                       const SizedBox(width: 8),
                       Text(formatDate(todayIso()), style: const TextStyle(color: ink, fontWeight: FontWeight.w600)),
-                      const SizedBox(width: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(color: const Color(0xFFE8F5EE), borderRadius: BorderRadius.circular(999)),
-                        child: const Text('Offline', style: TextStyle(color: Color(0xFF067647), fontWeight: FontWeight.w700, fontSize: 12)),
-                      ),
                     ],
                   ),
                 ),
@@ -116,17 +109,6 @@ class _InventoryShellState extends State<InventoryShell> {
     );
   }
 
-  String _label(AppPage page) => switch (page) {
-        AppPage.dashboard => 'Dashboard',
-        AppPage.inventory => 'Inventory',
-        AppPage.purchases => 'Purchases',
-        AppPage.issuances => 'Issuances',
-        AppPage.offices => 'Office Reference',
-        AppPage.reports => 'Reports',
-        AppPage.settings => 'Settings',
-        AppPage.backup => 'Backup & Restore',
-        AppPage.account => 'My Account',
-      };
 }
 
 class _Sidebar extends StatelessWidget {
@@ -153,11 +135,9 @@ class _Sidebar extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('NCSC REGION I', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.3, color: cream)),
-                    ],
+                  child: Text(
+                    'National Commission of Senior Citizens\nRegion I',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.25, color: cream),
                   ),
                 ),
               ],
@@ -167,14 +147,12 @@ class _Sidebar extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.only(bottom: 8),
               children: [
-                const _NavLabel('Workspace'),
                 _NavButton(controller: controller, page: AppPage.dashboard, icon: Icons.space_dashboard_outlined, label: 'Dashboard'),
                 _NavButton(controller: controller, page: AppPage.inventory, icon: Icons.inventory_2_outlined, label: 'Inventory'),
                 _NavButton(controller: controller, page: AppPage.purchases, icon: Icons.shopping_bag_outlined, label: 'Purchases'),
                 _NavButton(controller: controller, page: AppPage.issuances, icon: Icons.outbox_outlined, label: 'Issuances'),
                 _NavButton(controller: controller, page: AppPage.offices, icon: Icons.account_balance_outlined, label: 'Office Reference'),
                 _NavButton(controller: controller, page: AppPage.reports, icon: Icons.description_outlined, label: 'Reports'),
-                const _NavLabel('Management'),
                 _NavButton(controller: controller, page: AppPage.settings, icon: Icons.settings_outlined, label: 'Settings'),
                 _NavButton(controller: controller, page: AppPage.backup, icon: Icons.backup_outlined, label: 'Backup & Restore'),
               ],
@@ -186,19 +164,6 @@ class _Sidebar extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _NavLabel extends StatelessWidget {
-  const _NavLabel(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
-      child: Text(text.toUpperCase(), style: const TextStyle(color: tide, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
     );
   }
 }
