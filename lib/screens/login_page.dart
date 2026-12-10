@@ -17,6 +17,13 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  static const _labelColor = Color(0xFF091F2D);
+  static const _labelStyle = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    color: _labelColor,
+  );
+
   final name = TextEditingController();
   final username = TextEditingController();
   final password = TextEditingController();
@@ -170,24 +177,14 @@ class _LoginPageState extends State<LoginPage> {
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       softWrap: false,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        height: 1.1,
-                        color: Color(0xFF091F2D),
-                      ),
+                      style: _labelStyle,
                     ),
                   ),
                   const SizedBox(height: 4),
                   const Text(
                     'Region I',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      height: 1.1,
-                      color: Color(0xFF091F2D),
-                    ),
+                    style: _labelStyle,
                   ),
                   SizedBox(height: widget.setup ? 15 : 18),
                   Text(
@@ -198,7 +195,7 @@ class _LoginPageState extends State<LoginPage> {
                       height: 1.1,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0,
-                      color: Colors.black,
+                      color: _labelColor,
                     ),
                   ),
                   SizedBox(height: widget.setup ? 12 : 16),
@@ -280,7 +277,7 @@ class _LoginPageState extends State<LoginPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF091F2D))),
+        Text(label, style: _labelStyle),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
