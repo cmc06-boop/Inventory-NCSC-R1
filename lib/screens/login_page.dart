@@ -103,7 +103,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Align(
                   alignment: wide ? Alignment.centerRight : Alignment.center,
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(20, 24, wide ? 72 : 20, 24),
+                    padding: EdgeInsets.fromLTRB(20, 24, wide ? 92 : 20, 24),
                     child: SizedBox(
                       width: panelWidth,
                       child: _form(wide ? constraints.maxHeight * (widget.setup ? .66 : .57) : 0),
@@ -169,7 +169,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                   ),
-                  SizedBox(height: widget.setup ? 15 : 25),
+                  SizedBox(height: widget.setup ? 15 : 18),
                   Text(
                     widget.setup ? 'Admin Account Setup' : 'Login',
                     textAlign: TextAlign.center,
@@ -181,7 +181,7 @@ class _LoginPageState extends State<LoginPage> {
                       color: _labelColor,
                     ),
                   ),
-                  SizedBox(height: widget.setup ? 12 : 16),
+                  SizedBox(height: widget.setup ? 12 : 23),
                   if (widget.setup) ...[
                     _field('Full name', name, Icons.person_outline),
                     const SizedBox(height: 12),
