@@ -63,9 +63,11 @@ class _LoginPageState extends State<LoginPage> {
       body: LayoutBuilder(
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= 850 && constraints.maxHeight >= 580;
+          final reservedPanelWidth =
+              (constraints.maxWidth * .33).clamp(365.0, 530.0).toDouble();
           final panelWidth = wide
-              ? (constraints.maxWidth * .33).clamp(365.0, 530.0).toDouble()
-              : (constraints.maxWidth - 40).clamp(0.0, 530.0).toDouble();
+              ? (reservedPanelWidth - 40).clamp(325.0, 490.0).toDouble()
+              : (constraints.maxWidth - 40).clamp(0.0, 490.0).toDouble();
           return Stack(
             fit: StackFit.expand,
             children: [
@@ -85,7 +87,7 @@ class _LoginPageState extends State<LoginPage> {
                   left: 0,
                   top: 0,
                   bottom: 0,
-                  width: constraints.maxWidth - panelWidth - 64,
+                  width: constraints.maxWidth - reservedPanelWidth - 64,
                   child: const ExcludeSemantics(
                     child: _AnimatedInventoryArtwork(),
                   ),
@@ -97,7 +99,7 @@ class _LoginPageState extends State<LoginPage> {
                     padding: EdgeInsets.fromLTRB(20, 24, wide ? 42 : 20, 24),
                     child: SizedBox(
                       width: panelWidth,
-                      child: _form(wide ? constraints.maxHeight * .78 : 0),
+                      child: _form(wide ? constraints.maxHeight * .66 : 0),
                     ),
                   ),
                 ),
@@ -133,7 +135,7 @@ class _LoginPageState extends State<LoginPage> {
               child: IgnorePointer(child: CustomPaint(painter: _PanelArc())),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 46, vertical: widget.setup ? 24 : 43),
+              padding: EdgeInsets.symmetric(horizontal: 34, vertical: widget.setup ? 20 : 32),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
