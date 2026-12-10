@@ -32,6 +32,7 @@ class _LoginPageState extends State<LoginPage> {
   bool busy = false;
   bool _loginHovered = false;
   bool showPassword = false;
+  bool showConfirmation = false;
   String? error;
 
   @override
@@ -206,7 +207,8 @@ class _LoginPageState extends State<LoginPage> {
                     secret: true, last: !widget.setup, toggle: true),
                   if (widget.setup) ...[
                     const SizedBox(height: 10),
-                    _field('Confirm password', confirmation, Icons.lock_outline, secret: true, last: true),
+                    _field('Confirm password', confirmation, Icons.lock_outline,
+                      secret: true, last: true, toggle: true),
                   ],
                   if (error != null) ...[
                     const SizedBox(height: 10),
@@ -292,6 +294,8 @@ class _LoginPageState extends State<LoginPage> {
 
   Widget _field(String label, TextEditingController controller, IconData icon,
       {bool secret = false, bool last = false, bool toggle = false}) {
+    final isConfirmation = identical(controller, confirmation);
+    final visible = isConfirmation ? showConfirmation : showPassword;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -300,7 +304,7 @@ class _LoginPageState extends State<LoginPage> {
         TextField(
           controller: controller,
           enabled: !busy,
-          obscureText: secret && !showPassword,
+          obscureText: secret && !visible,
           textInputAction: last ? TextInputAction.done : TextInputAction.next,
           onSubmitted: last ? (_) => _submit() : null,
           decoration: InputDecoration(
@@ -309,10 +313,16 @@ class _LoginPageState extends State<LoginPage> {
             prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 38),
             suffixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 38),
             suffixIcon: toggle ? IconButton(
-              tooltip: showPassword ? 'Hide password' : 'Show password',
+              tooltip: visible ? 'Hide password' : 'Show password',
               style: IconButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.all(6), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-              onPressed: () => setState(() => showPassword = !showPassword),
-              icon: Icon(showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: const Color(0xFF655C54), size: 19),
+              onPressed: busy ? null : () => setState(() {
+                if (isConfirmation) {
+                  showConfirmation = !showConfirmation;
+                } else {
+                  showPassword = !showPassword;
+                }
+              }),
+              icon: Icon(visible ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: const Color(0xFF655C54), size: 19),
             ) : null,
             filled: true,
             fillColor: Colors.white.withValues(alpha: .26),
