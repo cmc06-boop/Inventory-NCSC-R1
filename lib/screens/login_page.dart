@@ -155,8 +155,8 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       child: Image.asset(
                         'assets/ncsc-logo.png',
-                        width: 66,
-                        height: 66,
+                        width: 56,
+                        height: 56,
                         fit: BoxFit.contain,
                         semanticLabel: 'NCSC logo',
                       ),
@@ -171,7 +171,7 @@ class _LoginPageState extends State<LoginPage> {
                       maxLines: 1,
                       softWrap: false,
                       style: TextStyle(
-                        fontSize: 17,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                         height: 1.1,
                         color: Color(0xFF091F2D),
@@ -183,7 +183,7 @@ class _LoginPageState extends State<LoginPage> {
                     'Region I',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       height: 1.1,
                       color: Color(0xFF091F2D),
@@ -191,12 +191,13 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   SizedBox(height: widget.setup ? 15 : 18),
                   Text(
-                    widget.setup ? 'Admin Account Setup' : 'LogIn',
+                    widget.setup ? 'Admin Account Setup' : 'Welcome',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: widget.setup ? 29 : 11,
+                      fontSize: widget.setup ? 29 : 26,
                       height: 1.1,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: widget.setup ? 0 : 2,
+                      letterSpacing: 0,
                       color: Colors.black,
                     ),
                   ),
