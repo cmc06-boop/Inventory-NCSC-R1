@@ -42,6 +42,8 @@ class _InventoryAppState extends State<InventoryApp> {
       theme: buildAppTheme(),
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [Locale('en')],
+      // Temporary bridge for legacy Material widgets; remove after runtime migration is verified.
+      // ignore: deprecated_member_use
       builder: (context, child) => MaterialUiCompatibilityBridge(
         child: child ?? const SizedBox.shrink(),
       ),
