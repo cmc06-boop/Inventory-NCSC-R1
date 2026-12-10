@@ -308,7 +308,11 @@ class _SavedReport extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!stock) _savedRpci(context) else _savedStock(context),
+          if (!stock) ...[
+            Text('As of ${formatDate('${report['asOf']}')} · Counted by ${report['countedBy'] ?? '—'}', style: const TextStyle(color: muted)),
+            const SizedBox(height: 8),
+            _savedRpci(context),
+          ] else _savedStock(context),
           const SizedBox(height: 12),
           Row(
             children: [

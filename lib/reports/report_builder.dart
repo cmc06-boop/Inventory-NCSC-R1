@@ -14,6 +14,7 @@ class ReportBuilder {
     Map<String, dynamic> month, {
     required bool verify,
     Map<String, String> counts = const {},
+    Map<String, String> notes = const {},
     String countedBy = '',
     bool confirmed = false,
   }) {
@@ -47,6 +48,7 @@ class ReportBuilder {
                   ? 'Shortage'
                   : 'Overage';
       rows.add({
+        'itemId': item.id,
         'article': item.article,
         'description': item.description,
         'stockNo': item.stockNo,
@@ -56,7 +58,7 @@ class ReportBuilder {
         'actual': actual,
         'delta': delta,
         'varianceValue': delta == null ? null : delta * unitValue,
-        'remarks': remarks,
+        'remarks': (notes[item.id] ?? '').trim().isEmpty ? remarks : '$remarks: ${notes[item.id]!.trim()}',
       });
     }
 

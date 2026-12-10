@@ -18,51 +18,19 @@ class ReportsPage extends StatefulWidget {
 
 class _ReportsPageState extends State<ReportsPage> {
   bool stock = false;
-  bool semiannual = false;
-  bool verify = false;
-  int year = DateTime.now().year;
-  int month = DateTime.now().month;
-  int semester = DateTime.now().month <= 6 ? 1 : 2;
+  String countId = '';
   String officeId = '';
   String requestId = '';
   String itemId = '';
 
-  static const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final state = widget.controller.state!;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final periods = InventoryEngine.rpciMonths(state);
-    final years = <int>{
-      today.year,
-      for (final row in periods) int.parse((row['start'] as String).substring(0, 4)),
-    }.toList()..sort((a, b) => b.compareTo(a));
-    final selectedYear = years.contains(year) ? year : today.year;
-    final maxMonth = selectedYear == today.year ? today.month : 12;
-    final selectedMonth = month.clamp(1, maxMonth).toInt();
-    final maxSemester = maxMonth <= 6 ? 1 : 2;
-    final selectedSemester = semester.clamp(1, maxSemester).toInt();
-    final startMonth = semiannual ? (selectedSemester == 1 ? 1 : 7) : selectedMonth;
-    final endMonth = semiannual ? (selectedSemester == 1 ? 6 : 12) : selectedMonth;
-    final start = DateTime(selectedYear, startMonth, 1);
-    final end = DateTime(selectedYear, endMonth + 1, 0);
-    final asOf = end.isAfter(today) ? today : end;
-    final rpciRows = stock ? <Map<String, dynamic>>[] : InventoryEngine.rpciRows(state, isoDate(asOf));
-    final period = <String, dynamic>{
-      'title': semiannual
-          ? '${months[startMonth - 1]} – ${months[endMonth - 1]} $selectedYear'
-          : '${months[selectedMonth - 1]} $selectedYear',
-      'start': isoDate(start),
-      'end': isoDate(end),
-      'asOf': isoDate(asOf),
-      'itemCount': rpciRows.length,
-      'inProgress': end.isAfter(today),
-    };
+    final counts = state.reports.where((report) =>
+      report['kind'] == 'rpci' && report['verified'] == true
+    ).toList()..sort((a, b) => '${b['createdAt']}'.compareTo('${a['createdAt']}'));
+    final selectedCountId = counts.any((row) => row['id'] == countId) ? countId : '';
+    final selectedCount = selectedCountId.isEmpty ? null : counts.firstWhere((row) => row['id'] == selectedCountId);
 
     final offices = state.offices;
     final selectedOffice = offices.any((office) => office.id == officeId) ? officeId : '';
@@ -74,7 +42,7 @@ class _ReportsPageState extends State<ReportsPage> {
     final selectedRequest = requests.any((request) => request.id == requestId) ? requestId : '';
     final lines = selectedRequest.isEmpty ? null : InventoryEngine.requestLines(state, selectedRequest);
     final selectedItem = lines != null && lines.any((line) => line.item.id == itemId) ? itemId : '';
-    final canGenerate = stock ? selectedRequest.isNotEmpty && lines != null && lines.isNotEmpty : rpciRows.isNotEmpty;
+    final canGenerate = stock ? selectedRequest.isNotEmpty && lines != null && lines.isNotEmpty : selectedCount != null;
 
     return PageLayout(
       children: [
@@ -122,37 +90,18 @@ class _ReportsPageState extends State<ReportsPage> {
                     runSpacing: 14,
                     children: [
                       if (!stock) ...[
-                        SizedBox(width: width, child: _option<bool>(
-                          label: 'Report period', value: semiannual,
-                          items: const [
-                            DropdownMenuItem(value: false, child: Text('Monthly')),
-                            DropdownMenuItem(value: true, child: Text('Semiannual')),
+                        SizedBox(width: constraints.maxWidth, child: _option<String>(
+                          label: 'Saved physical count', value: selectedCountId,
+                          items: [
+                            const DropdownMenuItem(value: '', child: Text('Select a saved physical count')),
+                            for (final report in counts)
+                              DropdownMenuItem(
+                                value: report['id'] as String,
+                                child: Text('${report['title']} · ${formatDate('${report['asOf']}')} · ${formatTimestamp('${report['createdAt']}')}', overflow: TextOverflow.ellipsis),
+                              ),
                           ],
-                          onChanged: (value) => setState(() => semiannual = value ?? false),
+                          onChanged: (value) => setState(() => countId = value ?? ''),
                         )),
-                        SizedBox(width: width, child: _option<int>(
-                          label: 'Year', value: selectedYear,
-                          items: [for (final value in years) DropdownMenuItem(value: value, child: Text('$value'))],
-                          onChanged: (value) => setState(() {
-                            year = value ?? today.year;
-                            month = month.clamp(1, year == today.year ? today.month : 12).toInt();
-                            semester = semester.clamp(1, year == today.year && today.month <= 6 ? 1 : 2).toInt();
-                          }),
-                        )),
-                        SizedBox(width: constraints.maxWidth, child: semiannual
-                          ? _option<int>(
-                              label: 'Semester', value: selectedSemester,
-                              items: [
-                                const DropdownMenuItem(value: 1, child: Text('January – June')),
-                                if (maxSemester == 2) const DropdownMenuItem(value: 2, child: Text('July – December')),
-                              ],
-                              onChanged: (value) => setState(() => semester = value ?? 1),
-                            )
-                          : _option<int>(
-                              label: 'Month', value: selectedMonth,
-                              items: [for (var i = 1; i <= maxMonth; i++) DropdownMenuItem(value: i, child: Text(months[i - 1]))],
-                              onChanged: (value) => setState(() => month = value ?? selectedMonth),
-                            )),
                       ] else ...[
                         SizedBox(width: width, child: _option<String>(
                           label: 'Office', value: selectedOffice,
@@ -193,18 +142,14 @@ class _ReportsPageState extends State<ReportsPage> {
               ),
               if (!stock) ...[
                 const SizedBox(height: 12),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Enter physical count'),
-                  subtitle: const Text('Leave off to generate an unverified book-balance draft.'),
-                  value: verify,
-                  onChanged: (value) => setState(() => verify = value),
+                if (selectedCount != null)
+                  Text('Count as of ${formatDate('${selectedCount['asOf']}')} · Counted by ${selectedCount['countedBy']} · ${(selectedCount['rows'] as List).length} items', style: const TextStyle(color: muted, fontSize: 13)),
+                if (counts.isEmpty)
+                  const Text('No verified physical counts saved yet. Record a count in RPCI first.', style: TextStyle(color: muted)),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(onPressed: () => widget.controller.go(AppPage.rpci), child: const Text('Go to RPCI')),
                 ),
-                const SizedBox(height: 8),
-                Text('As of ${formatDate(isoDate(asOf))} · ${rpciRows.length} supply items${end.isAfter(today) ? ' · Period in progress' : ''}',
-                  style: const TextStyle(color: muted, fontSize: 13)),
-                if (rpciRows.isEmpty)
-                  const Text('No purchased items are available for this period.', style: TextStyle(color: muted)),
               ] else if (requests.isEmpty) ...[
                 const SizedBox(height: 12),
                 const Text('No RIS with recorded releases is available for this office.', style: TextStyle(color: muted)),
@@ -217,7 +162,7 @@ class _ReportsPageState extends State<ReportsPage> {
                     if (stock) {
                       openStockCard(context, widget.controller, selectedRequest, selectedItemId: selectedItem);
                     } else {
-                      openRpci(context, widget.controller, period, verify: verify);
+                      openSavedReport(context, Map<String, dynamic>.from(selectedCount!));
                     }
                   },
                   icon: const Icon(Icons.description_outlined, size: 19),

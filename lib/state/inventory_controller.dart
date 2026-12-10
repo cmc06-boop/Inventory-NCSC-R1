@@ -11,6 +11,7 @@ enum AppPage {
   purchases,
   issuances,
   offices,
+  rpci,
   reports,
   settings,
   backup,
@@ -105,6 +106,23 @@ class InventoryController extends ChangeNotifier {
     } catch (error) {
       _message('The change is on screen, but the database could not be written. $error', error: true);
     }
+    return true;
+  }
+
+  Future<bool> savePhysicalCount(Map<String, dynamic> report) async {
+    final current = state;
+    if (current == null || session == null) return false;
+    final next = InventoryState.fromJson(current.toJson());
+    next.reports.insert(0, report);
+    InventoryEngine.addAudit(next, 'Physical count saved', '${report['title']} · ${report['asOf']}');
+    try {
+      await _repository.save(next);
+    } catch (error) {
+      _message('Physical count could not be saved: $error', error: true);
+      return false;
+    }
+    state = next;
+    _message('Physical count saved. Inventory balances were not changed.');
     return true;
   }
 
