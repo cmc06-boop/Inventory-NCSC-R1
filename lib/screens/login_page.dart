@@ -61,12 +61,12 @@ class _LoginPageState extends State<LoginPage> {
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= 850 && constraints.maxHeight >= 580;
           final panelWidth = wide
-              ? (constraints.maxWidth * .35).clamp(365.0, 530.0).toDouble()
+              ? (constraints.maxWidth * .33).clamp(365.0, 530.0).toDouble()
               : (constraints.maxWidth - 40).clamp(0.0, 530.0).toDouble();
           return Stack(
             fit: StackFit.expand,
             children: [
-              const CustomPaint(painter: _WarehousePainter()),
+              const _WarehouseBackground(),
               if (wide && constraints.maxHeight >= 580)
                 Positioned(
                   left: 0,
@@ -80,7 +80,10 @@ class _LoginPageState extends State<LoginPage> {
                   alignment: wide ? Alignment.centerRight : Alignment.center,
                   child: SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(20, 24, wide ? 42 : 20, 24),
-                    child: SizedBox(width: panelWidth, child: _form()),
+                    child: SizedBox(
+                      width: panelWidth,
+                      child: _form(wide ? constraints.maxHeight * .78 : 0),
+                    ),
                   ),
                 ),
               ),
@@ -91,15 +94,16 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Widget _form() {
-    final radius = BorderRadius.circular(42);
+  Widget _form(double minHeight) {
+    final radius = BorderRadius.circular(48);
     return Container(
+      constraints: BoxConstraints(minHeight: minHeight),
       decoration: BoxDecoration(
         borderRadius: radius,
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFFF6E7), Color(0xFFF9E5CA), Color(0xFFFFF7E9)],
+          colors: [Color(0xFFFCF3E5), Color(0xFFFFEAD0), Color(0xFFFFF6E8)],
         ),
         border: Border.all(color: Colors.white.withValues(alpha: .65)),
         boxShadow: const [
@@ -115,14 +119,15 @@ class _LoginPageState extends State<LoginPage> {
               child: _PanelArc(),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 35, vertical: widget.setup ? 28 : 48),
+              padding: EdgeInsets.symmetric(horizontal: 38, vertical: widget.setup ? 25 : 48),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.inventory_2_outlined, size: 42, color: deepRed),
+                      const _CubeMark(size: 45, color: deepRed),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text.rich(
@@ -131,25 +136,25 @@ class _LoginPageState extends State<LoginPage> {
                             style: TextStyle(color: Color(0xFF091F2D)),
                             children: [TextSpan(text: 'System', style: TextStyle(color: deepRed))],
                           ),
-                          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                          style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w700),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 7),
                   const Text('NCSC  •  REGION I', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 2, color: muted)),
-                  SizedBox(height: widget.setup ? 19 : 35),
+                  SizedBox(height: widget.setup ? 15 : 32),
                   Text(
                     widget.setup ? 'Admin Account Setup' : 'Sign In',
-                    style: TextStyle(fontSize: widget.setup ? 29 : 38, height: 1.1, fontWeight: FontWeight.w900, color: const Color(0xFF091F2D)),
+                    style: TextStyle(fontSize: widget.setup ? 29 : 38, height: 1.1, fontWeight: FontWeight.w800, color: const Color(0xFF091F2D)),
                   ),
-                  SizedBox(height: widget.setup ? 14 : 24),
+                  SizedBox(height: widget.setup ? 12 : 25),
                   if (widget.setup) ...[
                     _field('Full name', name, Icons.person_outline),
                     const SizedBox(height: 12),
                   ],
                   _field('Username', username, Icons.person_outline),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 20),
                   _field('Password', password, Icons.lock_outline,
                     secret: true, last: !widget.setup, toggle: true),
                   if (widget.setup) ...[
@@ -167,7 +172,7 @@ class _LoginPageState extends State<LoginPage> {
                     Text(widget.controller.message!,
                       style: TextStyle(color: widget.controller.messageIsError ? signal : navy)),
                   ],
-                  SizedBox(height: widget.setup ? 18 : 30),
+                  SizedBox(height: widget.setup ? 18 : 38),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(colors: [Color(0xFFD20D27), Color(0xFF79000C)]),
@@ -180,7 +185,7 @@ class _LoginPageState extends State<LoginPage> {
                         disabledBackgroundColor: Colors.transparent,
                         foregroundColor: Colors.white,
                         disabledForegroundColor: Colors.white70,
-                        minimumSize: const Size(0, 56),
+                        minimumSize: const Size(0, 57),
                         shape: const StadiumBorder(),
                       ),
                       onPressed: busy ? null : _submit,
@@ -270,12 +275,12 @@ class _InventoryArtwork extends StatelessWidget {
         children: [
           Positioned(
             left: c.maxWidth * .09,
-            top: c.maxHeight * .10,
+            top: c.maxHeight * .105,
             right: 10,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.inventory_2_outlined, color: Color(0xFFFFE7C9), size: 46),
+                const _CubeMark(size: 48, color: Color(0xFFFFE7C9)),
                 const SizedBox(height: 10),
                 FittedBox(
                   fit: BoxFit.scaleDown,
@@ -284,7 +289,7 @@ class _InventoryArtwork extends StatelessWidget {
                     const TextSpan(text: 'Inventory ', children: [
                       TextSpan(text: 'System', style: TextStyle(color: Color(0xFFE5283B))),
                     ]),
-                    style: TextStyle(fontSize: c.maxWidth * .066, fontWeight: FontWeight.w900, color: const Color(0xFFFFEED7), height: 1.05),
+                    style: TextStyle(fontSize: c.maxWidth * .062, fontWeight: FontWeight.w800, color: const Color(0xFFFFEED7), height: 1.05),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -297,21 +302,27 @@ class _InventoryArtwork extends StatelessWidget {
           ),
           Positioned(
             left: c.maxWidth * .075,
-            top: c.maxHeight * .36,
-            width: c.maxWidth * .43,
+            top: c.maxHeight * .35,
+            width: c.maxWidth * .38,
             child: const _GlassTile(icon: Icons.inventory_2_outlined, title: 'Total Stock', detail: 'Supply inventory', accent: Color(0xFFF3B99B)),
           ),
           Positioned(
-            left: c.maxWidth * .52,
+            left: c.maxWidth * .47,
             top: c.maxHeight * .32,
-            width: c.maxWidth * .37,
+            width: c.maxWidth * .21,
             child: const _GlassTile(icon: Icons.local_shipping_outlined, title: 'Stock In', detail: 'Received supplies', accent: Color(0xFF83D9F8)),
           ),
           Positioned(
+            left: c.maxWidth * .70,
+            top: c.maxHeight * .37,
+            width: c.maxWidth * .26,
+            child: const _GlassTile(icon: Icons.warning_amber_rounded, title: 'Low Stock', detail: 'Stock alerts', accent: Color(0xFFFFD3A0)),
+          ),
+          Positioned(
             left: c.maxWidth * .31,
-            top: c.maxHeight * .53,
+            top: c.maxHeight * .51,
             width: c.maxWidth * .61,
-            height: c.maxHeight * .19,
+            height: c.maxHeight * .21,
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: _glassDecoration(const Color(0xFF83D9F8)),
@@ -332,7 +343,7 @@ class _InventoryArtwork extends StatelessWidget {
           ),
           Positioned(
             left: c.maxWidth * .55,
-            top: c.maxHeight * .77,
+            top: c.maxHeight * .76,
             width: c.maxWidth * .37,
             child: const _GlassTile(icon: Icons.outbox_outlined, title: 'Stock Out', detail: 'Issued supplies', accent: Color(0xFFF3C18B)),
           ),
@@ -362,7 +373,7 @@ class _GlassTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(13),
+    padding: const EdgeInsets.all(12),
     decoration: _glassDecoration(accent),
     child: Row(children: [
       Icon(icon, size: 29, color: accent),
@@ -371,7 +382,7 @@ class _GlassTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+          Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
           const SizedBox(height: 4),
           Text(detail, style: const TextStyle(color: Colors.white70, fontSize: 11)),
         ],
@@ -408,92 +419,135 @@ class _StockIllustration extends CustomPainter {
   bool shouldRepaint(covariant _StockIllustration oldDelegate) => false;
 }
 
-class _WarehousePainter extends CustomPainter {
-  const _WarehousePainter();
+class _WarehouseBackground extends StatelessWidget {
+  const _WarehouseBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Color(0xFF071D2B)),
+        Image.asset(
+          'assets/login-warehouse.jpg',
+          fit: BoxFit.cover,
+          alignment: const Alignment(.15, .15),
+          errorBuilder: (context, error, stackTrace) => const ColoredBox(
+            color: Color(0xFF0B2939),
+          ),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                Color(0xDB210E1A),
+                Color(0xBA071D2B),
+                Color(0x30071D2B),
+                Color(0xC0071D2B),
+              ],
+              stops: [0, .33, .59, 1],
+            ),
+          ),
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x70071D2B), Color(0x00071D2B), Color(0x66071D2B)],
+            ),
+          ),
+        ),
+        const CustomPaint(painter: _RibbonPainter()),
+      ],
+    );
+  }
+}
+
+class _CubeMark extends StatelessWidget {
+  const _CubeMark({required this.size, required this.color});
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: CustomPaint(painter: _CubePainter(color)),
+  );
+}
+
+class _CubePainter extends CustomPainter {
+  const _CubePainter(this.color);
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final bounds = Offset.zero & size;
-    canvas.drawRect(bounds, Paint()..shader = const LinearGradient(
-      begin: Alignment.topLeft, end: Alignment.bottomRight,
-      colors: [Color(0xFF50101D), Color(0xFF081E2B), Color(0xFF072E42), Color(0xFF071C2A)],
-      stops: [0, .30, .65, 1],
-    ).createShader(bounds));
     canvas.save();
-    canvas.scale(w / 1600, h / 900);
-    // Shelves and cartons in perspective.
-    for (var row = 0; row < 4; row++) {
-      final y = 125.0 + row * 150;
-      for (var col = 0; col < 4; col++) {
-        final x = 585.0 + col * 135;
-        final dy = (3 - col) * 32.0;
-        _carton(canvas, x, y + dy, 108, 83, 23);
-      }
-      final beam = Path()..moveTo(565, y + 180)..lineTo(1130, y + 50)
-        ..lineTo(1130, y + 66)..lineTo(565, y + 198)..close();
-      canvas.drawPath(beam, Paint()..color = const Color(0xFF852330));
-    }
-    for (var i = 0; i < 5; i++) {
-      final x = 565.0 + i * 140;
-      canvas.drawRect(Rect.fromLTWH(x, 100.0 - i * 16, 13, 655.0 + i * 16),
-        Paint()..color = const Color(0xFF164157));
-      canvas.drawRect(Rect.fromLTWH(x, 100.0 - i * 16, 3, 655.0 + i * 16),
-        Paint()..color = const Color(0xFF42738A));
-    }
-    canvas.drawRect(const Rect.fromLTWH(0, 0, 1600, 900), Paint()..shader = const LinearGradient(
-      begin: Alignment.centerLeft, end: Alignment.centerRight,
-      colors: [Color(0xB8001019), Color(0x11001019), Color(0xB8001019)],
-    ).createShader(const Rect.fromLTWH(0, 0, 1600, 900)));
-    // Warm hanging lamp and soft spotlight.
-    canvas.drawLine(const Offset(815, 0), const Offset(815, 39), Paint()..color = const Color(0xFF273B46)..strokeWidth = 4);
-    final lamp = Path()..moveTo(791, 39)..quadraticBezierTo(815, 22, 839, 39)
-      ..lineTo(865, 77)..lineTo(765, 77)..close();
-    canvas.drawPath(lamp, Paint()..color = const Color(0xFF354C58));
-    canvas.drawOval(const Rect.fromLTWH(765, 69, 100, 21), Paint()..color = const Color(0xFFFFD5A1));
-    final glow = Path()..moveTo(780, 78)..lineTo(650, 440)..lineTo(975, 440)..lineTo(850, 78)..close();
-    canvas.drawPath(glow, Paint()..shader = const LinearGradient(
-      begin: Alignment.topCenter, end: Alignment.bottomCenter,
-      colors: [Color(0x55FFD0A0), Color(0x00FFD0A0)],
-    ).createShader(const Rect.fromLTWH(650, 78, 325, 362)));
-    _carton(canvas, 87, 685, 180, 144, 45);
-    _carton(canvas, 270, 716, 245, 128, 48);
-    _carton(canvas, 130, 550, 205, 132, 40);
-    canvas.drawRect(const Rect.fromLTWH(0, 846, 660, 19), Paint()..color = const Color(0xFF8F101C));
-    // Red ribbons at opposite corners.
-    final top = Path()..moveTo(0, 0)..lineTo(350, 0)
-      ..cubicTo(245, 90, 120, 55, 0, 220)..close();
-    final bottom = Path()..moveTo(1600, 665)..cubicTo(1460, 820, 1460, 890, 1100, 900)
-      ..lineTo(1600, 900)..close();
-    final ribbon = Paint()..shader = const LinearGradient(colors: [Color(0xFF5D0310), Color(0xFFCB152A), Color(0xFF78000D)])
-      .createShader(const Rect.fromLTWH(0, 0, 1600, 900));
-    canvas.drawPath(top, ribbon);
-    canvas.drawPath(bottom, ribbon);
+    canvas.scale(size.width / 48, size.height / 48);
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 3
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final cube = Path()
+      ..moveTo(24, 3)
+      ..lineTo(44, 14)
+      ..lineTo(44, 34)
+      ..lineTo(24, 45)
+      ..lineTo(4, 34)
+      ..lineTo(4, 14)
+      ..close()
+      ..moveTo(4, 14)
+      ..lineTo(24, 25)
+      ..lineTo(44, 14)
+      ..moveTo(24, 25)
+      ..lineTo(24, 45);
+    canvas.drawPath(cube, paint);
     canvas.restore();
   }
 
-  void _carton(Canvas canvas, double x, double y, double w, double h, double d) {
-    final front = Rect.fromLTWH(x, y, w, h);
-    final side = Path()..moveTo(x + w, y)..lineTo(x + w + d, y - d * .55)
-      ..lineTo(x + w + d, y + h - d * .55)..lineTo(x + w, y + h)..close();
-    final top = Path()..moveTo(x, y)..lineTo(x + d, y - d * .55)
-      ..lineTo(x + w + d, y - d * .55)..lineTo(x + w, y)..close();
-    canvas.drawPath(side, Paint()..color = const Color(0xFF80502E));
-    canvas.drawPath(top, Paint()..color = const Color(0xFFD79D61));
-    canvas.drawRect(front, Paint()..shader = const LinearGradient(
-      colors: [Color(0xFFB7753E), Color(0xFFE4B178), Color(0xFFAD6835)],
-    ).createShader(front));
-    canvas.drawRect(Rect.fromLTWH(x + w * .42, y, w * .15, h * .31), Paint()..color = const Color(0xFFA16B3E));
-    final label = Rect.fromLTWH(x + w * .63, y + h * .54, w * .25, h * .25);
-    canvas.drawRect(label, Paint()..color = const Color(0xFFEEDDC6));
-    for (var i = 0; i < 12; i++) {
-      final bx = label.left + 3 + i * (label.width - 6) / 12;
-      canvas.drawLine(Offset(bx, label.top + 4), Offset(bx, label.bottom - 4),
-        Paint()..color = const Color(0xFF3A3028)..strokeWidth = i.isEven ? 1.7 : .8);
-    }
+  @override
+  bool shouldRepaint(covariant _CubePainter oldDelegate) => color != oldDelegate.color;
+}
+
+class _RibbonPainter extends CustomPainter {
+  const _RibbonPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 1600, size.height / 900);
+    const bounds = Rect.fromLTWH(0, 0, 1600, 900);
+    final top = Path()..moveTo(0, 0)..lineTo(390, 0)
+      ..cubicTo(272, 107, 170, 25, 0, 218)..close();
+    final inner = Path()..moveTo(0, 0)..lineTo(308, 0)
+      ..cubicTo(218, 78, 134, 18, 0, 156)..close();
+    final bottom = Path()..moveTo(1600, 630)
+      ..cubicTo(1480, 785, 1370, 814, 1130, 900)
+      ..lineTo(1600, 900)..close();
+    final blue = Path()..moveTo(1600, 733)
+      ..cubicTo(1450, 820, 1250, 805, 1000, 900)
+      ..lineTo(1600, 900)..close();
+    canvas.drawPath(top, Paint()..color = const Color(0xA5790010));
+    canvas.drawPath(inner, Paint()..shader = const LinearGradient(
+      colors: [Color(0xFF6B0715), Color(0xFFCA192B), Color(0xFF7F0613)],
+    ).createShader(bounds));
+    canvas.drawPath(blue, Paint()..color = const Color(0x9C185777));
+    canvas.drawPath(bottom, Paint()..shader = const LinearGradient(
+      begin: Alignment.topRight, end: Alignment.bottomLeft,
+      colors: [Color(0xFFCB1A2B), Color(0xFF7D0614), Color(0xFF350510)],
+    ).createShader(bounds));
+    final line = Path()..moveTo(0, 580)
+      ..cubicTo(135, 395, 280, 655, 490, 400)
+      ..cubicTo(610, 255, 710, 365, 850, 270);
+    canvas.drawPath(line, Paint()..color = const Color(0x65F9D8A3)
+      ..style = PaintingStyle.stroke..strokeWidth = 1);
+    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _WarehousePainter oldDelegate) => false;
+  bool shouldRepaint(covariant _RibbonPainter oldDelegate) => false;
 }
