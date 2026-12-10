@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -115,7 +116,7 @@ class _LoginPageState extends State<LoginPage> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFFCF3E5), Color(0xFFFFEAD0), Color(0xFFFFF6E8)],
+          colors: [Color(0xFFFFF7E9), Color(0xFFFFEBD5), Color(0xFFFDF3E4)],
         ),
         border: Border.all(color: Colors.white.withValues(alpha: .65)),
         boxShadow: const [
@@ -126,12 +127,11 @@ class _LoginPageState extends State<LoginPage> {
         borderRadius: radius,
         child: Stack(
           children: [
-            const Positioned(
-              right: -76, top: -115,
-              child: _PanelArc(),
+            const Positioned.fill(
+              child: IgnorePointer(child: CustomPaint(painter: _PanelArc())),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 38, vertical: widget.setup ? 25 : 48),
+              padding: EdgeInsets.symmetric(horizontal: 46, vertical: widget.setup ? 24 : 43),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -148,7 +148,7 @@ class _LoginPageState extends State<LoginPage> {
                             style: TextStyle(color: Color(0xFF091F2D)),
                             children: [TextSpan(text: 'System', style: TextStyle(color: deepRed))],
                           ),
-                          style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w700),
+                          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
                         ),
                       ),
                     ],
@@ -158,7 +158,7 @@ class _LoginPageState extends State<LoginPage> {
                   SizedBox(height: widget.setup ? 15 : 32),
                   Text(
                     widget.setup ? 'Admin Account Setup' : 'Sign In',
-                    style: TextStyle(fontSize: widget.setup ? 29 : 38, height: 1.1, fontWeight: FontWeight.w800, color: const Color(0xFF091F2D)),
+                    style: TextStyle(fontSize: widget.setup ? 29 : 40, height: 1.1, fontWeight: FontWeight.w700, color: const Color(0xFF091F2D)),
                   ),
                   SizedBox(height: widget.setup ? 12 : 25),
                   if (widget.setup) ...[
@@ -197,7 +197,7 @@ class _LoginPageState extends State<LoginPage> {
                         disabledBackgroundColor: Colors.transparent,
                         foregroundColor: Colors.white,
                         disabledForegroundColor: Colors.white70,
-                        minimumSize: const Size(0, 57),
+                        minimumSize: const Size(0, 61),
                         shape: const StadiumBorder(),
                       ),
                       onPressed: busy ? null : _submit,
@@ -205,8 +205,8 @@ class _LoginPageState extends State<LoginPage> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Flexible(child: Text(
-                            busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'Sign in',
-                            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
+                            busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'Sign In',
+                            style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
                           )),
                           const SizedBox(width: 12),
                           const Icon(Icons.arrow_forward_rounded, size: 23),
@@ -232,7 +232,7 @@ class _LoginPageState extends State<LoginPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF091F2D))),
+        Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF091F2D))),
         const SizedBox(height: 6),
         TextField(
           controller: controller,
@@ -249,7 +249,7 @@ class _LoginPageState extends State<LoginPage> {
             ) : null,
             filled: true,
             fillColor: Colors.white.withValues(alpha: .26),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: Color(0xFFD8C7B2))),
             focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: signal, width: 1.5)),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
@@ -260,20 +260,32 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-class _PanelArc extends StatelessWidget {
+class _PanelArc extends CustomPainter {
   const _PanelArc();
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 280,
-    height: 225,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: const Color(0xFFFFFFFF).withValues(alpha: .19),
-      border: Border.all(color: Colors.white.withValues(alpha: .36)),
-      boxShadow: const [BoxShadow(color: Color(0x18AE8A60), blurRadius: 24, offset: Offset(0, 12))],
-    ),
-  );
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final top = Path()
+      ..moveTo(w * .57, 0)
+      ..cubicTo(w * .71, h * .12, w * .93, h * .04, w, h * .21)
+      ..lineTo(w, 0)..close();
+    canvas.drawPath(top, Paint()..shader = const LinearGradient(
+      colors: [Color(0x18FFFFFF), Color(0x66FFFFFF), Color(0x12C79F76)],
+    ).createShader(Offset.zero & size));
+    final edge = Path()..moveTo(w * .60, 0)
+      ..cubicTo(w * .72, h * .15, w * .92, h * .06, w, h * .22);
+    canvas.drawPath(edge, Paint()..color = const Color(0x99FFFFFF)
+      ..style = PaintingStyle.stroke..strokeWidth = 1.5);
+    final lower = Path()..moveTo(w * .46, h)
+      ..cubicTo(w * .64, h * .93, w * .85, h * .94, w, h * .79);
+    canvas.drawPath(lower, Paint()..color = const Color(0x80C6AC8B)
+      ..style = PaintingStyle.stroke..strokeWidth = 1);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PanelArc oldDelegate) => false;
 }
 
 class _CubeMark extends StatelessWidget {
@@ -360,12 +372,12 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
     super.dispose();
   }
 
-  Widget _floating(double phase, Widget child) => AnimatedBuilder(
+  Widget _floating(double phase, Widget child, {double tilt = 0}) => AnimatedBuilder(
     animation: _motion,
     child: child,
     builder: (context, child) => Transform.translate(
-      offset: Offset(0, math.sin(_motion.value * math.pi * 2 + phase) * 5),
-      child: child,
+      offset: Offset(0, math.sin(_motion.value * math.pi * 2 + phase) * 4),
+      child: Transform.rotate(angle: tilt, child: child),
     ),
   );
 
@@ -379,25 +391,25 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
         child: Stack(
           children: [
             Positioned(
-              left: 105, top: 84, right: 20,
+              left: 90, top: 84, right: 20,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const _CubeMark(size: 56, color: Color(0xFFFFEBD3)),
+                  const _CubeMark(size: 61, color: Color(0xFFFFEBD3)),
                   const SizedBox(height: 8),
                   const Text.rich(
                     TextSpan(text: 'Inventory ', children: [
                       TextSpan(text: 'System', style: TextStyle(color: Color(0xFFFF243A))),
                     ]),
                     style: TextStyle(
-                      fontSize: 57, fontWeight: FontWeight.w800,
+                      fontSize: 63, fontWeight: FontWeight.w700,
                       color: Color(0xFFFFF1DE), height: 1.05,
                       shadows: [Shadow(color: Colors.black54, blurRadius: 12)],
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text('Manage stock and movement in one place.',
-                    style: TextStyle(color: Color(0xFFF5EDE5), fontSize: 22, fontStyle: FontStyle.italic,
+                  const Text('Manage stock, suppliers, and movement in one place.',
+                    style: TextStyle(color: Color(0xFFF5EDE5), fontSize: 23, fontStyle: FontStyle.italic,
                       shadows: [Shadow(color: Colors.black87, blurRadius: 8)])),
                   const SizedBox(height: 20),
                   Container(width: 91, height: 5, decoration: BoxDecoration(
@@ -410,38 +422,46 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
               ),
             ),
             Positioned(
-              left: 68, top: 326, width: 382, height: 135,
+              left: 50, top: 321, width: 435, height: 140,
               child: _floating(0, const _InventoryGlass(
-                accent: Color(0xFFF45159),
-                child: _InventoryMetric(icon: Icons.inventory_2_outlined, label: 'Total Stock', value: '12,860', accent: Color(0xFFFFEBD3)),
-              )),
+                accent: Color(0xFFE74C55),
+                warm: true,
+                child: _InventoryMetric(icon: Icons.inventory_2_outlined, stacked: true, label: 'Total Stock', value: '12,860', accent: Color(0xFFFFEBD3), badge: '+8.4%', badgeColor: Color(0xFF176D61)),
+              ), tilt: .055),
             ),
             Positioned(
-              left: 430, top: 301, width: 192, height: 110,
+              left: 440, top: 294, width: 195, height: 114,
               child: _floating(1.6, const _InventoryGlass(
                 accent: Color(0xFF69D6FF),
-                child: _InventoryMetric(icon: Icons.local_shipping_outlined, label: 'Suppliers', value: '48', accent: Color(0xFF92E9FF)),
-              )),
+                child: _InventoryMetric(icon: Icons.local_shipping_outlined, label: 'Suppliers', value: '48', accent: Color(0xFF92E9FF), compact: true),
+              ), tilt: .045),
             ),
             Positioned(
-              left: 638, top: 338, width: 235, height: 113,
+              left: 650, top: 337, width: 270, height: 118,
               child: _floating(3.1, const _InventoryGlass(
                 accent: Color(0xFFE3C8A2),
-                child: _InventoryMetric(icon: Icons.warning_amber_rounded, label: 'Low Stock', value: '15', accent: Color(0xFFFFD99D)),
-              )),
+                child: _InventoryMetric(icon: Icons.inventory_2_outlined, cube: true, label: 'Low Stock', value: '15', accent: Color(0xFFFFD99D), badge: 'Attention', badgeColor: Color(0xFFC02332), compact: true),
+              ), tilt: .045),
             ),
             Positioned(
-              left: 370, top: 472, width: 512, height: 175,
+              left: 375, top: 470, width: 555, height: 185,
               child: _floating(2.1, _InventoryGlass(
-                accent: const Color(0xFF75D9F4),
+                accent: const Color(0xFFE4C9B6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(children: [
-                      Icon(Icons.bar_chart_rounded, size: 31, color: Color(0xFF8EEBFF)),
-                      SizedBox(width: 10),
-                      Expanded(child: Text('Stock Movement', style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w700))),
-                      Text('Last 30 Days', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                    Row(children: [
+                      const Icon(Icons.bar_chart_rounded, size: 31, color: Color(0xFF8EEBFF)),
+                      const SizedBox(width: 10),
+                      const Expanded(child: Text('Stock Movement', style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w700))),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(color: const Color(0x331D506A), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x667E9BAD))),
+                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text('Last 30 Days', style: TextStyle(color: Colors.white, fontSize: 14)),
+                          SizedBox(width: 4), Icon(Icons.keyboard_arrow_down, size: 17, color: Colors.white),
+                        ]),
+                      ),
                     ]),
                     const SizedBox(height: 12),
                     Expanded(
@@ -459,7 +479,7 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text('+18.7%', style: TextStyle(color: Color(0xFF7CE6FF), fontSize: 29, fontWeight: FontWeight.w800)),
-                            Text('Sample trend', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                            Text('vs. previous period', style: TextStyle(color: Colors.white70, fontSize: 13)),
                           ],
                         ),
                       ]),
@@ -469,11 +489,11 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
               )),
             ),
             Positioned(
-              left: 550, top: 674, width: 330, height: 135,
+              left: 565, top: 684, width: 360, height: 140,
               child: _floating(4.5, const _InventoryGlass(
                 accent: Color(0xFFE8CFB3),
                 child: Row(children: [
-                  _CubeMark(size: 64, color: Color(0xFFFFD39A)),
+                  _ProductParcel(),
                   SizedBox(width: 17),
                   Expanded(child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -483,12 +503,12 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
                       SizedBox(height: 6),
                       Text('SKU: A102-TR', style: TextStyle(color: Colors.white70, fontSize: 15)),
                       SizedBox(height: 5),
-                      Text('Qty: 240', style: TextStyle(color: Color(0xFF89E1FF), fontSize: 17, fontWeight: FontWeight.w700)),
+                      _ArtworkBadge(label: 'Qty: 240', color: Color(0xFF246785)),
                     ],
                   )),
-                  Icon(Icons.check_circle, color: Color(0xFF43C7A8), size: 28),
+                  Icon(Icons.check_circle, color: Color(0xFF43C7A8), size: 30),
                 ]),
-              )),
+              ), tilt: .035),
             ),
           ],
         ),
@@ -498,63 +518,173 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
 }
 
 class _InventoryGlass extends StatelessWidget {
-  const _InventoryGlass({required this.accent, required this.child});
+  const _InventoryGlass({required this.accent, required this.child, this.warm = false});
   final Color accent;
   final Widget child;
+  final bool warm;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(23);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(color: accent.withValues(alpha: warm ? .35 : .12), blurRadius: 23, spreadRadius: 1),
+          const BoxShadow(color: Color(0x77000000), blurRadius: 18, offset: Offset(0, 8)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(color: accent.withValues(alpha: .78), width: 1.5),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: warm
+                  ? const [Color(0xBBBD393C), Color(0xDC321823), Color(0xC91C1923), Color(0xA9782630)]
+                  : [accent.withValues(alpha: .34), const Color(0xD919303F), const Color(0xD212222D), accent.withValues(alpha: .17)],
+                stops: const [0, .29, .76, 1],
+              ),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ArtworkBadge extends StatelessWidget {
+  const _ArtworkBadge({required this.label, required this.color});
+  final String label;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: accent.withValues(alpha: .85), width: 1.3),
-      gradient: LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          accent.withValues(alpha: .29),
-          const Color(0xE6162B3A),
-          const Color(0xC90A1928),
-          accent.withValues(alpha: .20),
-        ],
-        stops: const [0, .30, .75, 1],
-      ),
-      boxShadow: [
-        BoxShadow(color: accent.withValues(alpha: .20), blurRadius: 22),
-        const BoxShadow(color: Color(0x66000000), blurRadius: 16, offset: Offset(0, 9)),
-      ],
-    ),
-    child: child,
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(18)),
+    child: Text(label, style: const TextStyle(
+      color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600, height: 1.1)),
   );
 }
 
 class _InventoryMetric extends StatelessWidget {
-  const _InventoryMetric({required this.icon, required this.label, required this.value, required this.accent});
+  const _InventoryMetric({required this.icon, required this.label, required this.value,
+    required this.accent, this.badge, this.badgeColor, this.stacked = false,
+    this.cube = false, this.compact = false});
   final IconData icon;
   final String label;
   final String value;
   final Color accent;
+  final String? badge;
+  final Color? badgeColor;
+  final bool stacked;
+  final bool cube;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Icon(icon, color: accent, size: 40),
-      const SizedBox(width: 12),
+      if (stacked)
+        SizedBox(width: 72, height: 72, child: CustomPaint(painter: _StackedCubes(accent)))
+      else if (cube)
+        _CubeMark(size: 48, color: accent)
+      else
+        Icon(icon, color: accent, size: compact ? 39 : 46),
+      SizedBox(width: compact ? 10 : 15),
       Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-              child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w500))),
-            const SizedBox(height: 4),
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
-              child: Text(value, style: const TextStyle(color: Color(0xFFFFF4E5), fontSize: 35, fontWeight: FontWeight.w800))),
-          ],
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: TextStyle(color: Colors.white,
+                fontSize: compact ? 18 : 22, height: 1.12, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 6),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(value, style: TextStyle(color: const Color(0xFFFFF4E5),
+                  fontSize: compact ? 32 : 40, height: 1.08, fontWeight: FontWeight.w700)),
+                if (badge != null) ...[
+                  const SizedBox(width: 10),
+                  _ArtworkBadge(label: badge!, color: badgeColor ?? const Color(0xFF176D61)),
+                ],
+              ]),
+            ],
+          ),
         ),
       ),
     ],
   );
+}
+
+class _StackedCubes extends CustomPainter {
+  const _StackedCubes(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 72, size.height / 72);
+    final painter = _CubePainter(color);
+    for (final p in const [Offset(4, 34), Offset(36, 34), Offset(20, 8)]) {
+      canvas.save();
+      canvas.translate(p.dx, p.dy);
+      painter.paint(canvas, const Size(32, 36));
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _StackedCubes oldDelegate) => oldDelegate.color != color;
+}
+
+class _ProductParcel extends StatelessWidget {
+  const _ProductParcel();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 89, height: 95,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0x997A8C9B), Color(0xCC223643)]),
+      border: Border.all(color: const Color(0x667F9AAA)),
+    ),
+    padding: const EdgeInsets.all(11),
+    child: const CustomPaint(painter: _ParcelPainter()),
+  );
+}
+
+class _ParcelPainter extends CustomPainter {
+  const _ParcelPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 70, size.height / 70);
+    final top = Path()..moveTo(3, 18)..lineTo(35, 5)..lineTo(67, 17)..lineTo(35, 32)..close();
+    final left = Path()..moveTo(3, 18)..lineTo(35, 32)..lineTo(35, 65)..lineTo(3, 50)..close();
+    final right = Path()..moveTo(35, 32)..lineTo(67, 17)..lineTo(67, 49)..lineTo(35, 65)..close();
+    canvas.drawOval(const Rect.fromLTWH(5, 51, 62, 15), Paint()..color = const Color(0x66000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+    canvas.drawPath(top, Paint()..color = const Color(0xFFF5D39A));
+    canvas.drawPath(left, Paint()..shader = const LinearGradient(colors: [Color(0xFFE4AC65), Color(0xFFBA743B)]).createShader(const Rect.fromLTWH(3, 18, 32, 47)));
+    canvas.drawPath(right, Paint()..shader = const LinearGradient(colors: [Color(0xFFBD763B), Color(0xFFE1A254)]).createShader(const Rect.fromLTWH(35, 17, 32, 48)));
+    final tape = Path()..moveTo(17, 12)..lineTo(48, 26)..lineTo(48, 40)..lineTo(56, 36)..lineTo(56, 22)..lineTo(25, 9)..close();
+    canvas.drawPath(tape, Paint()..color = const Color(0xBFFFF0BE));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _ParcelPainter oldDelegate) => false;
 }
 
 class _AnimatedStockLine extends CustomPainter {
@@ -587,7 +717,8 @@ class _AnimatedStockLine extends CustomPainter {
     final tangent = metric.getTangentForOffset(metric.length * t);
     if (tangent != null) {
       final point = tangent.position;
-      canvas.drawCircle(point, 9, Paint()..color = const Color(0x5554DFFF));
+      canvas.drawCircle(point, 10, Paint()..color = const Color(0x8054DFFF)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5));
+      canvas.drawCircle(point, 7, Paint()..color = const Color(0xFF4DCBE9)..style = PaintingStyle.stroke..strokeWidth = 1.5);
       canvas.drawCircle(point, 4, Paint()..color = const Color(0xFFCDF8FF));
     }
   }
