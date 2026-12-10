@@ -69,14 +69,16 @@ class _LoginPageState extends State<LoginPage> {
           return Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(
-                'assets/login-background.png',
-                fit: BoxFit.cover,
-                alignment: Alignment.center,
-                filterQuality: FilterQuality.high,
-                excludeFromSemantics: true,
-                errorBuilder: (context, error, stackTrace) =>
-                    const ColoredBox(color: Color(0xFF061C2B)),
+              RepaintBoundary(
+                child: Image.asset(
+                  'assets/login-background.png',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.center,
+                  filterQuality: FilterQuality.high,
+                  excludeFromSemantics: true,
+                  errorBuilder: (context, error, stackTrace) =>
+                      const ColoredBox(color: Color(0xFF061C2B)),
+                ),
               ),
               if (wide)
                 Positioned(
@@ -351,7 +353,7 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
     super.initState();
     _motion = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 7),
+      duration: const Duration(seconds: 9),
     );
   }
 
@@ -372,14 +374,28 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
     super.dispose();
   }
 
-  Widget _floating(double phase, Widget child, {double tilt = 0}) => AnimatedBuilder(
-    animation: _motion,
-    child: child,
-    builder: (context, child) => Transform.translate(
-      offset: Offset(0, math.sin(_motion.value * math.pi * 2 + phase) * 4),
-      child: Transform.rotate(angle: tilt, child: child),
-    ),
-  );
+  // Use horizontal perspective, not a diagonal 2D rotation.
+  // Keep the expensive card decoration in a separate repaint layer.
+  Widget _floating(double phase, Widget child, {bool perspective = true}) {
+    final card = RepaintBoundary(child: child);
+    final surface = perspective
+        ? Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, -.0012)
+              ..rotateY(.20),
+            child: card,
+          )
+        : card;
+    return AnimatedBuilder(
+      animation: _motion,
+      child: surface,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, math.sin(_motion.value * math.pi * 2 + phase) * 3),
+        child: child,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -423,30 +439,30 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
               ),
             ),
             Positioned(
-              left: 50, top: 321, width: 435, height: 140,
+              left: 64, top: 321, width: 398, height: 140,
               child: _floating(0, const _InventoryGlass(
                 accent: Color(0xFFE74C55),
                 warm: true,
                 child: _InventoryMetric(icon: Icons.inventory_2_outlined, stacked: true, label: 'Total Stock', value: '12,860', accent: Color(0xFFFFEBD3), badge: '+8.4%', badgeColor: Color(0xFF176D61)),
-              ), tilt: .055),
+              )),
             ),
             Positioned(
-              left: 440, top: 294, width: 195, height: 114,
+              left: 475, top: 294, width: 185, height: 114,
               child: _floating(1.6, const _InventoryGlass(
                 accent: Color(0xFF69D6FF),
                 child: _InventoryMetric(icon: Icons.local_shipping_outlined, label: 'Suppliers', value: '48', accent: Color(0xFF92E9FF), compact: true),
-              ), tilt: .045),
+              )),
             ),
             Positioned(
-              left: 650, top: 337, width: 270, height: 118,
+              left: 675, top: 337, width: 255, height: 118,
               child: _floating(3.1, const _InventoryGlass(
                 accent: Color(0xFFE3C8A2),
                 child: _InventoryMetric(icon: Icons.inventory_2_outlined, cube: true, label: 'Low Stock', value: '15', accent: Color(0xFFFFD99D), badge: 'Attention', badgeColor: Color(0xFFC02332), compact: true),
-              ), tilt: .045),
+              )),
             ),
             Positioned(
               left: 375, top: 470, width: 555, height: 185,
-              child: _floating(2.1, _InventoryGlass(
+              child: RepaintBoundary(child: _InventoryGlass(
                 accent: const Color(0xFFE4C9B6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -509,7 +525,7 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
                   )),
                   Icon(Icons.check_circle, color: Color(0xFF43C7A8), size: 30),
                 ]),
-              ), tilt: .035),
+              )),
             ),
           ],
         ),
@@ -531,31 +547,26 @@ class _InventoryGlass extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: [
-          BoxShadow(color: accent.withValues(alpha: warm ? .35 : .12), blurRadius: 23, spreadRadius: 1),
-          const BoxShadow(color: Color(0x77000000), blurRadius: 18, offset: Offset(0, 8)),
+          BoxShadow(color: accent.withValues(alpha: warm ? .25 : .10), blurRadius: 12),
+          const BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 5)),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(color: accent.withValues(alpha: .78), width: 1.5),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: warm
-                  ? const [Color(0xBBBD393C), Color(0xDC321823), Color(0xC91C1923), Color(0xA9782630)]
-                  : [accent.withValues(alpha: .34), const Color(0xD919303F), const Color(0xD212222D), accent.withValues(alpha: .17)],
-                stops: const [0, .29, .76, 1],
-              ),
-            ),
-            child: child,
+      // Translucent gradients imitate frosted glass without a live blur pass.
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(color: accent.withValues(alpha: .78), width: 1.5),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: warm
+              ? const [Color(0xD6B83D40), Color(0xEB321823), Color(0xD91C1923), Color(0xB9782630)]
+              : [Color.alphaBlend(accent.withValues(alpha: .25), const Color(0xA51A3343)), const Color(0xDF19303F), const Color(0xDA12222D), Color.alphaBlend(accent.withValues(alpha: .14), const Color(0xA8182A38))],
+            stops: const [0, .29, .76, 1],
           ),
         ),
+        child: child,
       ),
     );
   }
@@ -718,7 +729,8 @@ class _AnimatedStockLine extends CustomPainter {
     final tangent = metric.getTangentForOffset(metric.length * t);
     if (tangent != null) {
       final point = tangent.position;
-      canvas.drawCircle(point, 10, Paint()..color = const Color(0x8054DFFF)..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 5));
+      canvas.drawCircle(point, 11, Paint()..color = const Color(0x3354DFFF));
+      canvas.drawCircle(point, 9, Paint()..color = const Color(0x5554DFFF));
       canvas.drawCircle(point, 7, Paint()..color = const Color(0xFF4DCBE9)..style = PaintingStyle.stroke..strokeWidth = 1.5);
       canvas.drawCircle(point, 4, Paint()..color = const Color(0xFFCDF8FF));
     }
