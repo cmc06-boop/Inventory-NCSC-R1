@@ -423,14 +423,14 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
               )),
             ),
             Positioned(
-              left: 475, top: 321, width: 185, height: 118,
+              left: 475, top: 321, width: 215, height: 118,
               child: const RepaintBoundary(child: _InventoryGlass(
                 accent: Color(0xFF69D6FF),
                 child: _InventoryMetric(icon: Icons.local_shipping_outlined, label: 'Suppliers', value: '48', accent: Color(0xFF92E9FF), compact: true),
               )),
             ),
             Positioned(
-              left: 675, top: 321, width: 255, height: 118,
+              left: 705, top: 321, width: 255, height: 118,
               child: const RepaintBoundary(child: _InventoryGlass(
                 accent: Color(0xFFE3C8A2),
                 child: _InventoryMetric(icon: Icons.inventory_2_outlined, cube: true, label: 'Low Stock', value: '15', accent: Color(0xFFFFD99D), badge: 'Attention', badgeColor: Color(0xFFC02332), compact: true),
@@ -609,12 +609,12 @@ class _InventoryMetric extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: TextStyle(color: Colors.white,
-                fontSize: compact ? 18 : 22, height: 1.12, fontWeight: FontWeight.w500)),
+              Text(label, style: const TextStyle(color: Colors.white,
+                fontSize: 22, height: 1.12, fontWeight: FontWeight.w500)),
               const SizedBox(height: 6),
               Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(value, style: TextStyle(color: const Color(0xFFFFF4E5),
-                  fontSize: compact ? 32 : 40, height: 1.08, fontWeight: FontWeight.w700)),
+                Text(value, style: const TextStyle(color: Color(0xFFFFF4E5),
+                  fontSize: 40, height: 1.08, fontWeight: FontWeight.w700)),
                 if (badge != null) ...[
                   const SizedBox(width: 10),
                   _ArtworkBadge(label: badge!, color: badgeColor ?? const Color(0xFF176D61)),
