@@ -227,17 +227,24 @@ class _LoginPageState extends State<LoginPage> {
                                 duration: duration,
                                 curve: Curves.easeOutCubic,
                                 decoration: BoxDecoration(
-                                  gradient: LinearGradient(colors: highlighted
-                                      ? const [Color(0xFFE12A3F), Color(0xFF9B101D)]
-                                      : const [Color(0xFFD20D27), Color(0xFF79000C)]),
+                                  gradient: const LinearGradient(colors: [Color(0xFFD20D27), Color(0xFF79000C)]),
                                   borderRadius: BorderRadius.circular(40),
-                                  boxShadow: [
+                                  boxShadow: const [
                                     BoxShadow(
-                                      color: highlighted ? const Color(0x66C1121F) : const Color(0x33780000),
-                                      blurRadius: highlighted ? 20 : 18,
-                                      offset: const Offset(0, 9),
+                                      color: Color(0x33780000),
+                                      blurRadius: 18,
+                                      offset: Offset(0, 9),
                                     ),
                                   ],
+                                ),
+                                foregroundDecoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(40),
+                                  border: Border.all(
+                                    color: highlighted
+                                        ? const Color(0xFFD96B75)
+                                        : Colors.transparent,
+                                    width: 1.4,
+                                  ),
                                 ),
                                 child: FilledButton(
                                   style: FilledButton.styleFrom(
@@ -249,6 +256,16 @@ class _LoginPageState extends State<LoginPage> {
                                     tapTargetSize: widget.setup ? MaterialTapTargetSize.padded : MaterialTapTargetSize.shrinkWrap,
                                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.setup ? 14 : 5),
                                     shape: const StadiumBorder(),
+                                  ).copyWith(
+                                    overlayColor: widget.setup
+                                        ? null
+                                        : WidgetStateProperty.resolveWith<Color?>((states) {
+                                            if (states.contains(WidgetState.pressed) ||
+                                                states.contains(WidgetState.focused)) {
+                                              return const Color(0x1FFFFFFF);
+                                            }
+                                            return Colors.transparent;
+                                          }),
                                   ),
                                   onPressed: busy ? null : _submit,
                                   child: Row(
