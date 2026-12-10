@@ -191,7 +191,7 @@ class _LoginPageState extends State<LoginPage> {
                     widget.setup ? 'Admin Account Setup' : 'Login',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: widget.setup ? 29 : 21,
+                      fontSize: widget.setup ? 29 : 24,
                       height: 1.1,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0,
