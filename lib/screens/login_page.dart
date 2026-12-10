@@ -99,7 +99,7 @@ class _LoginPageState extends State<LoginPage> {
                     padding: EdgeInsets.fromLTRB(20, 24, wide ? 42 : 20, 24),
                     child: SizedBox(
                       width: panelWidth,
-                      child: _form(wide ? constraints.maxHeight * .66 : 0),
+                      child: _form(wide ? constraints.maxHeight * (widget.setup ? .66 : .54) : 0),
                     ),
                   ),
                 ),
@@ -135,7 +135,7 @@ class _LoginPageState extends State<LoginPage> {
               child: IgnorePointer(child: CustomPaint(painter: _PanelArc())),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 34, vertical: widget.setup ? 20 : 32),
+              padding: EdgeInsets.symmetric(horizontal: 34, vertical: widget.setup ? 20 : 24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -159,18 +159,18 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 7),
                   const Text('NCSC  •  REGION I', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 2, color: muted)),
-                  SizedBox(height: widget.setup ? 15 : 32),
+                  SizedBox(height: widget.setup ? 15 : 22),
                   Text(
-                    widget.setup ? 'Admin Account Setup' : 'Sign In',
+                    widget.setup ? 'Admin Account Setup' : 'Login',
                     style: TextStyle(fontSize: widget.setup ? 29 : 40, height: 1.1, fontWeight: FontWeight.w700, color: const Color(0xFF091F2D)),
                   ),
-                  SizedBox(height: widget.setup ? 12 : 25),
+                  SizedBox(height: widget.setup ? 12 : 16),
                   if (widget.setup) ...[
                     _field('Full name', name, Icons.person_outline),
                     const SizedBox(height: 12),
                   ],
                   _field('Username', username, Icons.person_outline),
-                  const SizedBox(height: 20),
+                  SizedBox(height: widget.setup ? 20 : 14),
                   _field('Password', password, Icons.lock_outline,
                     secret: true, last: !widget.setup, toggle: true),
                   if (widget.setup) ...[
@@ -188,7 +188,7 @@ class _LoginPageState extends State<LoginPage> {
                     Text(widget.controller.message!,
                       style: TextStyle(color: widget.controller.messageIsError ? signal : navy)),
                   ],
-                  SizedBox(height: widget.setup ? 18 : 38),
+                  SizedBox(height: widget.setup ? 18 : 24),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(colors: [Color(0xFFD20D27), Color(0xFF79000C)]),
@@ -209,7 +209,7 @@ class _LoginPageState extends State<LoginPage> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Flexible(child: Text(
-                            busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'Sign In',
+                            busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'Login',
                             style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
                           )),
                           const SizedBox(width: 12),
@@ -218,7 +218,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                   ),
-                  SizedBox(height: widget.setup ? 15 : 27),
+                  SizedBox(height: widget.setup ? 15 : 18),
                   const Text('For Authorized NCSC Personnel Only',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 11, color: muted)),
