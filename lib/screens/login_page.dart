@@ -29,6 +29,7 @@ class _LoginPageState extends State<LoginPage> {
   final password = TextEditingController();
   final confirmation = TextEditingController();
   bool busy = false;
+  bool _loginHovered = false;
   bool showPassword = false;
   String? error;
 
@@ -119,6 +120,10 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _form(double minHeight) {
+    final highlighted = !widget.setup && !busy && _loginHovered;
+    final duration = MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
     final radius = BorderRadius.circular(48);
     return Container(
       constraints: BoxConstraints(minHeight: minHeight),
@@ -210,37 +215,57 @@ class _LoginPageState extends State<LoginPage> {
                     alignment: Alignment.center,
                     child: SizedBox(
                       width: widget.setup ? double.infinity : 170,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFFD20D27), Color(0xFF79000C)]),
-                          borderRadius: BorderRadius.circular(40),
-                          boxShadow: const [BoxShadow(color: Color(0x33780000), blurRadius: 18, offset: Offset(0, 9))],
-                        ),
-                        child: FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            disabledBackgroundColor: Colors.transparent,
-                            foregroundColor: Colors.white,
-                            disabledForegroundColor: Colors.white70,
-                            minimumSize: Size(0, widget.setup ? 61 : 38),
-                            tapTargetSize: widget.setup ? MaterialTapTargetSize.padded : MaterialTapTargetSize.shrinkWrap,
-                            padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.setup ? 14 : 5),
-                            shape: const StadiumBorder(),
-                          ),
-                          onPressed: busy ? null : _submit,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Flexible(child: Text(
-                                busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'LOGIN',
-                                style: TextStyle(fontSize: widget.setup ? 21 : 16, fontWeight: FontWeight.w700),
-                              )),
-                              if (widget.setup) ...[
-                                const SizedBox(width: 12),
-                                const Icon(Icons.arrow_forward_rounded, size: 23),
-                              ],
-                            ],
-                          ),
+                      child: MouseRegion(
+                        cursor: !widget.setup && !busy ? SystemMouseCursors.click : SystemMouseCursors.basic,
+                        onEnter: widget.setup ? null : (_) => setState(() => _loginHovered = true),
+                        onExit: widget.setup ? null : (_) => setState(() => _loginHovered = false),
+                        child: AnimatedScale(
+                          scale: highlighted ? 1.04 : 1,
+                          duration: duration,
+                          curve: Curves.easeOutCubic,
+                          child: AnimatedContainer(
+                                duration: duration,
+                                curve: Curves.easeOutCubic,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(colors: highlighted
+                                      ? const [Color(0xFFE12A3F), Color(0xFF9B101D)]
+                                      : const [Color(0xFFD20D27), Color(0xFF79000C)]),
+                                  borderRadius: BorderRadius.circular(40),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: highlighted ? const Color(0x66C1121F) : const Color(0x33780000),
+                                      blurRadius: highlighted ? 20 : 18,
+                                      offset: const Offset(0, 9),
+                                    ),
+                                  ],
+                                ),
+                                child: FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: Colors.transparent,
+                                    disabledBackgroundColor: Colors.transparent,
+                                    foregroundColor: Colors.white,
+                                    disabledForegroundColor: Colors.white70,
+                                    minimumSize: Size(0, widget.setup ? 61 : 40),
+                                    tapTargetSize: widget.setup ? MaterialTapTargetSize.padded : MaterialTapTargetSize.shrinkWrap,
+                                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.setup ? 14 : 5),
+                                    shape: const StadiumBorder(),
+                                  ),
+                                  onPressed: busy ? null : _submit,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Flexible(child: Text(
+                                        busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'LOGIN',
+                                        style: TextStyle(fontSize: widget.setup ? 21 : 17, fontWeight: FontWeight.w700),
+                                      )),
+                                      if (widget.setup) ...[
+                                        const SizedBox(width: 12),
+                                        const Icon(Icons.arrow_forward_rounded, size: 23),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
                         ),
                       ),
                     ),
