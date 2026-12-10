@@ -353,14 +353,14 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
     super.initState();
     _motion = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 9),
+      duration: const Duration(seconds: 6),
     );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) {
+    if (MediaQuery.of(context).disableAnimations || !TickerMode.of(context)) {
       _motion.stop();
       _motion.value = 0;
     } else if (!_motion.isAnimating) {
@@ -374,28 +374,20 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
     super.dispose();
   }
 
-  // Use horizontal perspective, not a diagonal 2D rotation.
-  // Keep the expensive card decoration in a separate repaint layer.
-  Widget _floating(double phase, Widget child, {bool perspective = true}) {
-    final card = RepaintBoundary(child: child);
-    final surface = perspective
-        ? Transform(
-            alignment: Alignment.center,
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, -.0012)
-              ..rotateY(.20),
-            child: card,
-          )
-        : card;
-    return AnimatedBuilder(
-      animation: _motion,
-      child: surface,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, math.sin(_motion.value * math.pi * 2 + phase) * 3),
+  // Keep all cards front-facing. Only their vertical position changes.
+  // Cache the card artwork separately so each tick only moves its layer.
+  Widget _floating(double phase, Widget child) => AnimatedBuilder(
+    animation: _motion,
+    child: RepaintBoundary(child: child),
+    builder: (context, child) {
+      final t = _motion.value * math.pi * 2 + phase;
+      return Transform.translate(
+        offset: Offset(0, _motion.isAnimating ? math.sin(t) * 6.5 : 0),
+        transformHitTests: false,
         child: child,
-      ),
-    );
-  }
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -406,7 +398,7 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
         height: 900,
         child: Stack(
           children: [
-            const Positioned.fill(child: CustomPaint(painter: _ArtworkLines())),
+            const Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _ArtworkLines()))),
             Positioned(
               left: 90, top: 84, right: 20,
               child: Column(
@@ -487,6 +479,8 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
                           child: RepaintBoundary(
                             child: CustomPaint(
                               painter: _AnimatedStockLine(_motion),
+                              isComplex: false,
+                              willChange: true,
                               size: Size.infinite,
                             ),
                           ),
@@ -535,7 +529,12 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
 }
 
 class _InventoryGlass extends StatelessWidget {
-  const _InventoryGlass({required this.accent, required this.child, this.warm = false});
+  const _InventoryGlass({
+    required this.accent,
+    required this.child,
+    this.warm = false,
+  });
+
   final Color accent;
   final Widget child;
   final bool warm;
@@ -543,29 +542,59 @@ class _InventoryGlass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(23);
-    return DecoratedBox(
+    final glass = warm
+        ? const [
+            Color(0xB5E76A62),
+            Color(0xD35D2431),
+            Color(0xC91D202D),
+            Color(0xB72E1B2C),
+          ]
+        : [
+            Color.alphaBlend(accent.withValues(alpha: .26), const Color(0x80233B4C)),
+            const Color(0xC51A3040),
+            const Color(0xC910202E),
+            Color.alphaBlend(accent.withValues(alpha: .13), const Color(0x9B1D2D3C)),
+          ];
+
+    // Layered translucent fills and a fine reflective rim approximate the
+    // reference's glass finish without blurring the scene on each frame.
+    return Container(
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: [
-          BoxShadow(color: accent.withValues(alpha: warm ? .25 : .10), blurRadius: 12),
-          const BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 5)),
+          BoxShadow(
+            color: accent.withValues(alpha: warm ? .24 : .12),
+            blurRadius: 13,
+          ),
+          const BoxShadow(
+            color: Color(0x55000000),
+            blurRadius: 12,
+            offset: Offset(0, 6),
+          ),
         ],
       ),
-      // Translucent gradients imitate frosted glass without a live blur pass.
+      // A subtle reflection adds the glossy glass finish.
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
         decoration: BoxDecoration(
           borderRadius: radius,
-          border: Border.all(color: accent.withValues(alpha: .78), width: 1.5),
+          border: Border.all(color: accent.withValues(alpha: .72), width: 1.3),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: warm
-              ? const [Color(0xD6B83D40), Color(0xEB321823), Color(0xD91C1923), Color(0xB9782630)]
-              : [Color.alphaBlend(accent.withValues(alpha: .25), const Color(0xA51A3343)), const Color(0xDF19303F), const Color(0xDA12222D), Color.alphaBlend(accent.withValues(alpha: .14), const Color(0xA8182A38))],
-            stops: const [0, .29, .76, 1],
+            colors: glass,
+            stops: const [0, .29, .73, 1],
           ),
         ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x24FFFFFF), Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0x0FFFFFFF)],
+            stops: [0, .22, .80, 1],
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
         child: child,
       ),
     );
