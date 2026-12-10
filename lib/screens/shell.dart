@@ -94,8 +94,8 @@ class _InventoryShellState extends State<InventoryShell> {
               child: Theme(
                 data: Theme.of(context).copyWith(
                   dataTableTheme: Theme.of(context).dataTableTheme.copyWith(
-                    dataRowMinHeight: state.settings.compact ? 36 : 48,
-                    dataRowMaxHeight: state.settings.compact ? 44 : 64,
+                    dataRowMinHeight: 48,
+                    dataRowMaxHeight: 64,
                   ),
                 ),
                 child: page,

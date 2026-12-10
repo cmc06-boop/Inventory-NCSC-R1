@@ -26,7 +26,6 @@ class _SettingsPageState extends State<SettingsPage> {
   late final TextEditingController committee;
   late final TextEditingController head;
   late final TextEditingController coa;
-  late bool compact;
 
   @override
   void initState() {
@@ -41,7 +40,6 @@ class _SettingsPageState extends State<SettingsPage> {
     committee = TextEditingController(text: settings.committee);
     head = TextEditingController(text: settings.head);
     coa = TextEditingController(text: settings.coa);
-    compact = settings.compact;
   }
 
   @override
@@ -82,13 +80,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 TextField(controller: head, decoration: const InputDecoration(labelText: 'Head of agency / authorized representative')),
                 TextField(controller: coa, decoration: const InputDecoration(labelText: 'COA representative')),
               ]),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Use compact table rows'),
-                value: compact,
-                onChanged: (value) => setState(() => compact = value),
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
               Align(
                 alignment: Alignment.centerRight,
                 child: FilledButton(onPressed: _save, child: const Text('Save settings')),
@@ -96,30 +88,7 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Sample workspace', style: TextStyle(fontWeight: FontWeight.w800, color: ink)),
-              const SizedBox(height: 6),
-              const Text('Reload the original sample purchases and issuances. A safety copy of the current file is saved first.', style: TextStyle(color: muted)),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: () async {
-                  final ok = await confirmAction(
-                    context,
-                    title: 'Restore sample records',
-                    message: 'Current records will be replaced by the sample workspace. A safety copy is written beside the inventory file.',
-                    confirm: 'Restore sample',
-                  );
-                  if (ok) await widget.controller.resetSample();
-                },
-                child: const Text('Reset sample data'),
-              ),
-            ],
-          ),
-        ),
+
       ],
     );
   }
@@ -149,7 +118,6 @@ class _SettingsPageState extends State<SettingsPage> {
       settings.committee = committee.text.trim();
       settings.head = head.text.trim();
       settings.coa = coa.text.trim();
-      settings.compact = compact;
       if (settings.assumptionDate.isNotEmpty && parseIsoDate(settings.assumptionDate) == null) {
         throw InventoryException('Enter the assumption date as YYYY-MM-DD.');
       }
