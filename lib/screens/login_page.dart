@@ -142,12 +142,24 @@ class _LoginPageState extends State<LoginPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(
-                    child: Image.asset(
-                      'assets/ncsc-logo.png',
-                      width: 76,
-                      height: 76,
-                      fit: BoxFit.contain,
-                      semanticLabel: 'NCSC logo',
+                    child: DecoratedBox(
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0x26000000),
+                            blurRadius: 9,
+                            offset: Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Image.asset(
+                        'assets/ncsc-logo.png',
+                        width: 66,
+                        height: 66,
+                        fit: BoxFit.contain,
+                        semanticLabel: 'NCSC logo',
+                      ),
                     ),
                   ),
                   const SizedBox(height: 9),
@@ -155,10 +167,10 @@ class _LoginPageState extends State<LoginPage> {
                     'National Commission of Senior Citizens',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      height: 1.2,
-                      color: muted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 2,
+                      color: Colors.black,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -166,9 +178,10 @@ class _LoginPageState extends State<LoginPage> {
                     'Region I',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 16,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
+                      letterSpacing: 2,
+                      color: Colors.black,
                     ),
                   ),
                   SizedBox(height: widget.setup ? 15 : 18),
