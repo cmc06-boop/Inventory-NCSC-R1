@@ -21,7 +21,7 @@ class _IssuancesPageState extends State<IssuancesPage> {
   String query = '';
   String status = 'All';
   String officeId = '';
-  int page = 0;
+
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +39,6 @@ class _IssuancesPageState extends State<IssuancesPage> {
       return haystack.contains(query.trim().toLowerCase());
     }).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
-    final pages = pageCount(rows.length);
-    final safePage = page.clamp(0, pages - 1);
 
     return PageLayout(
       children: [
@@ -61,7 +59,6 @@ class _IssuancesPageState extends State<IssuancesPage> {
               hint: 'Search RIS, office, or supply item',
               onChanged: (value) => setState(() {
                 query = value;
-                page = 0;
               }),
             ),
             FilterMenu<String>(
@@ -73,7 +70,6 @@ class _IssuancesPageState extends State<IssuancesPage> {
               ],
               onChanged: (value) => setState(() {
                 officeId = value ?? '';
-                page = 0;
               }),
             ),
             FilterMenu<String>(
@@ -87,7 +83,6 @@ class _IssuancesPageState extends State<IssuancesPage> {
               ],
               onChanged: (value) => setState(() {
                 status = value ?? 'All';
-                page = 0;
               }),
             ),
           ],
@@ -107,7 +102,7 @@ class _IssuancesPageState extends State<IssuancesPage> {
                     DataColumn(label: Text('Status')),
                   ],
                   rows: [
-                    for (final request in slicePage(rows, safePage))
+                    for (final request in rows)
                       DataRow(
                         onSelectChanged: (_) => showRequestDetail(context, widget.controller, request.id),
                         cells: [
@@ -121,7 +116,6 @@ class _IssuancesPageState extends State<IssuancesPage> {
                   ],
                 ),
         ),
-        PageBar(page: safePage, pages: pages, onPage: (value) => setState(() => page = value)),
       ],
     );
   }

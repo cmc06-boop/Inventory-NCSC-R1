@@ -20,7 +20,7 @@ class PurchasesPage extends StatefulWidget {
 class _PurchasesPageState extends State<PurchasesPage> {
   String query = '';
   String supplier = '';
-  int page = 0;
+
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +37,6 @@ class _PurchasesPageState extends State<PurchasesPage> {
       return haystack.contains(query.trim().toLowerCase());
     }).toList()
       ..sort((a, b) => b.date.compareTo(a.date));
-    final pages = pageCount(rows.length);
-    final safePage = page.clamp(0, pages - 1);
 
     return PageLayout(
       children: [
@@ -59,7 +57,6 @@ class _PurchasesPageState extends State<PurchasesPage> {
               hint: 'Search purchase, supplier, or supply item',
               onChanged: (value) => setState(() {
                 query = value;
-                page = 0;
               }),
             ),
             FilterMenu<String>(
@@ -71,7 +68,6 @@ class _PurchasesPageState extends State<PurchasesPage> {
               ],
               onChanged: (value) => setState(() {
                 supplier = value ?? '';
-                page = 0;
               }),
             ),
           ],
@@ -91,7 +87,7 @@ class _PurchasesPageState extends State<PurchasesPage> {
                     DataColumn(label: Text('Amount'), numeric: true),
                   ],
                   rows: [
-                    for (final row in slicePage(rows, safePage))
+                    for (final row in rows)
                       DataRow(
                         onSelectChanged: (_) => showPurchaseDetail(context, widget.controller, row.id),
                         cells: [
@@ -105,7 +101,6 @@ class _PurchasesPageState extends State<PurchasesPage> {
                   ],
                 ),
         ),
-        PageBar(page: safePage, pages: pages, onPage: (value) => setState(() => page = value)),
       ],
     );
   }

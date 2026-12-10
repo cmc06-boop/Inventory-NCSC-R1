@@ -21,7 +21,7 @@ class _InventoryPageState extends State<InventoryPage> {
   String query = '';
   String article = '';
   String status = 'All';
-  int page = 0;
+
 
   @override
   Widget build(BuildContext context) {
@@ -37,8 +37,6 @@ class _InventoryPageState extends State<InventoryPage> {
       if (status != 'All' && level != status) return false;
       return true;
     }).toList();
-    final pages = pageCount(items.length);
-    final safePage = page.clamp(0, pages - 1);
 
     return PageLayout(
       children: [
@@ -59,7 +57,6 @@ class _InventoryPageState extends State<InventoryPage> {
               hint: 'Search supplies or stock number',
               onChanged: (value) => setState(() {
                 query = value;
-                page = 0;
               }),
             ),
             FilterMenu<String>(
@@ -71,7 +68,6 @@ class _InventoryPageState extends State<InventoryPage> {
               ],
               onChanged: (value) => setState(() {
                 article = value ?? '';
-                page = 0;
               }),
             ),
             FilterMenu<String>(
@@ -86,7 +82,6 @@ class _InventoryPageState extends State<InventoryPage> {
               ],
               onChanged: (value) => setState(() {
                 status = value ?? 'All';
-                page = 0;
               }),
             ),
           ],
@@ -107,7 +102,7 @@ class _InventoryPageState extends State<InventoryPage> {
                     DataColumn(label: Text('Status')),
                   ],
                   rows: [
-                    for (final item in slicePage(items, safePage))
+                    for (final item in items)
                       DataRow(
                         onSelectChanged: (_) => _showItem(context, item.id),
                         cells: [
@@ -122,7 +117,6 @@ class _InventoryPageState extends State<InventoryPage> {
                   ],
                 ),
         ),
-        PageBar(page: safePage, pages: pages, onPage: (value) => setState(() => page = value)),
       ],
     );
   }

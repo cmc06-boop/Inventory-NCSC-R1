@@ -25,7 +25,7 @@ class _ReportsPageState extends State<ReportsPage> {
   String itemId = '';
   String? from;
   String? to;
-  int page = 0;
+
 
   @override
   void dispose() {
@@ -37,9 +37,6 @@ class _ReportsPageState extends State<ReportsPage> {
   Widget build(BuildContext context) {
     final state = widget.controller.state!;
     final rows = stock ? _stockRows(state) : _rpciRows(state);
-    final pages = pageCount(rows.length);
-    final safePage = page.clamp(0, pages - 1);
-    final visible = slicePage(rows, safePage);
 
     return PageLayout(
       children: [
@@ -59,7 +56,6 @@ class _ReportsPageState extends State<ReportsPage> {
             selected: {stock},
             onSelectionChanged: (value) => setState(() {
               stock = value.first;
-              page = 0;
             }),
           ),
         ),
@@ -89,12 +85,11 @@ class _ReportsPageState extends State<ReportsPage> {
                           DataColumn(label: Text('Period')),
                         ],
                   rows: [
-                    for (final row in visible)
+                    for (final row in rows)
                       stock ? _stockRow(context, row) : _monthRow(context, row),
                   ],
                 ),
         ),
-        PageBar(page: safePage, pages: pages, onPage: (value) => setState(() => page = value)),
         const SizedBox(height: 22),
         const Text('Saved copies', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
         const SizedBox(height: 8),
@@ -142,7 +137,7 @@ class _ReportsPageState extends State<ReportsPage> {
             width: 280,
             controller: search,
             hint: 'Search report month or year',
-            onChanged: (_) => setState(() => page = 0),
+            onChanged: (_) => setState(() {}),
           ),
           FilterMenu<String>(
             value: year,
@@ -153,7 +148,6 @@ class _ReportsPageState extends State<ReportsPage> {
             ],
             onChanged: (value) => setState(() {
               year = value ?? '';
-              page = 0;
             }),
           ),
           FilterMenu<String>(
@@ -166,11 +160,10 @@ class _ReportsPageState extends State<ReportsPage> {
             ],
             onChanged: (value) => setState(() {
               month = value ?? '';
-              page = 0;
             }),
           ),
           if (search.text.isNotEmpty || year.isNotEmpty || month.isNotEmpty)
-            TextButton(onPressed: () => setState(() { search.clear(); year = ''; month = ''; page = 0; }), child: const Text('Clear')),
+            TextButton(onPressed: () => setState(() { search.clear(); year = ''; month = ''; }), child: const Text('Clear')),
         ],
       );
     }
@@ -186,7 +179,7 @@ class _ReportsPageState extends State<ReportsPage> {
           width: 300,
           controller: search,
           hint: 'Search RIS, office, or supply item',
-          onChanged: (_) => setState(() => page = 0),
+          onChanged: (_) => setState(() {}),
         ),
         FilterMenu<String>(
           value: officeId,
@@ -197,7 +190,6 @@ class _ReportsPageState extends State<ReportsPage> {
           ],
           onChanged: (value) => setState(() {
             officeId = value ?? '';
-            page = 0;
           }),
         ),
         FilterMenu<String>(
@@ -209,11 +201,10 @@ class _ReportsPageState extends State<ReportsPage> {
           ],
           onChanged: (value) => setState(() {
             itemId = value ?? '';
-            page = 0;
           }),
         ),
-        DateFieldButton(label: 'From', value: from, onChanged: (value) => setState(() { from = value; page = 0; })),
-        DateFieldButton(label: 'To', value: to, onChanged: (value) => setState(() { to = value; page = 0; })),
+        DateFieldButton(label: 'From', value: from, onChanged: (value) => setState(() { from = value; })),
+        DateFieldButton(label: 'To', value: to, onChanged: (value) => setState(() { to = value; })),
         if (search.text.isNotEmpty || officeId.isNotEmpty || itemId.isNotEmpty || from != null || to != null)
           TextButton(
             onPressed: () => setState(() {
@@ -222,7 +213,6 @@ class _ReportsPageState extends State<ReportsPage> {
               itemId = '';
               from = null;
               to = null;
-              page = 0;
             }),
             child: const Text('Clear'),
           ),
