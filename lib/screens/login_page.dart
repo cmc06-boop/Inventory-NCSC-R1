@@ -222,22 +222,18 @@ class _LoginPageState extends State<LoginPage> {
                             disabledBackgroundColor: Colors.transparent,
                             foregroundColor: Colors.white,
                             disabledForegroundColor: Colors.white70,
-                            minimumSize: Size(0, widget.setup ? 61 : 42),
+                            minimumSize: Size(0, widget.setup ? 61 : 38),
                             tapTargetSize: widget.setup ? MaterialTapTargetSize.padded : MaterialTapTargetSize.shrinkWrap,
-                            padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.setup ? 14 : 6),
+                            padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.setup ? 14 : 5),
                             shape: const StadiumBorder(),
                           ),
                           onPressed: busy ? null : _submit,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              if (!widget.setup) ...[
-                                const Icon(Icons.login_rounded, size: 19),
-                                const SizedBox(width: 8),
-                              ],
                               Flexible(child: Text(
                                 busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'LOGIN',
-                                style: TextStyle(fontSize: widget.setup ? 21 : 18, fontWeight: FontWeight.w700),
+                                style: TextStyle(fontSize: widget.setup ? 21 : 16, fontWeight: FontWeight.w700),
                               )),
                               if (widget.setup) ...[
                                 const SizedBox(width: 12),
