@@ -163,14 +163,19 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                   const SizedBox(height: 9),
-                  const Text(
-                    'National Commission of Senior Citizens',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      height: 1.1,
-                      color: Color(0xFF091F2D),
+                  const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'National Commission of Senior Citizens',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        height: 1.1,
+                        color: Color(0xFF091F2D),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
