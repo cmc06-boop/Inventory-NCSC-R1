@@ -360,7 +360,7 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations || !TickerMode.of(context)) {
+    if (MediaQuery.of(context).disableAnimations || !TickerMode.valuesOf(context).enabled) {
       _motion.stop();
       _motion.value = 0;
     } else if (!_motion.isAnimating) {
