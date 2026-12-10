@@ -141,28 +141,45 @@ class _LoginPageState extends State<LoginPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      const _CubeMark(size: 45, color: deepRed),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text.rich(
-                          const TextSpan(
-                            text: 'Inventory ',
-                            style: TextStyle(color: Color(0xFF091F2D)),
-                            children: [TextSpan(text: 'System', style: TextStyle(color: deepRed))],
-                          ),
-                          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ],
+                  Center(
+                    child: Image.asset(
+                      'assets/ncsc-logo.png',
+                      width: 76,
+                      height: 76,
+                      fit: BoxFit.contain,
+                      semanticLabel: 'NCSC logo',
+                    ),
                   ),
-                  const SizedBox(height: 7),
-                  const Text('NCSC  •  REGION I', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 2, color: muted)),
-                  SizedBox(height: widget.setup ? 15 : 22),
+                  const SizedBox(height: 9),
+                  const Text(
+                    'National Commission of Senior Citizens',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      height: 1.2,
+                      color: muted,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Region I',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: widget.setup ? 15 : 18),
                   Text(
                     widget.setup ? 'Admin Account Setup' : 'Login',
-                    style: TextStyle(fontSize: widget.setup ? 29 : 40, height: 1.1, fontWeight: FontWeight.w700, color: const Color(0xFF091F2D)),
+                    style: TextStyle(
+                      fontSize: widget.setup ? 29 : 28,
+                      height: 1.1,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF091F2D),
+                    ),
                   ),
                   SizedBox(height: widget.setup ? 12 : 16),
                   if (widget.setup) ...[
