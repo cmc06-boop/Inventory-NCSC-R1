@@ -24,7 +24,7 @@ class DashboardPage extends StatelessWidget {
     final pending = state.requests.where((request) {
       final status = InventoryEngine.requestStatus(state, request);
       return status == 'Pending' || status == 'Partially issued';
-    }).toList()..sort((a, b) => b.date.compareTo(a.date));
+    }).toList();
     final pendingCount = pending.where((request) => InventoryEngine.requestStatus(state, request) == 'Pending').length;
     final partialCount = pending.length - pendingCount;
     final value = balances.values.fold<double>(0, (sum, row) => sum + row.value);
@@ -39,10 +39,10 @@ class DashboardPage extends StatelessWidget {
         LayoutBuilder(
           builder: (context, constraints) {
             final columns = constraints.maxWidth >= 880 ? 4 : (constraints.maxWidth >= 440 ? 2 : 1);
-            final width = (constraints.maxWidth - 14 * (columns - 1)) / columns;
+            final width = (constraints.maxWidth - 12 * (columns - 1)) / columns;
             return Wrap(
-              spacing: 14,
-              runSpacing: 14,
+              spacing: 12,
+              runSpacing: 12,
               children: [
                 SizedBox(width: width, child: _Stat(label: 'Supply items', value: '${state.items.length}', foot: 'Registered supply types', icon: Icons.inventory_2_outlined)),
                 SizedBox(width: width, child: _Stat(label: 'Stock value', value: money(value), foot: 'Current inventory value', icon: Icons.payments_outlined)),
@@ -52,148 +52,200 @@ class DashboardPage extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 16),
-        _StockMovementChart(controller: controller),
-        const SizedBox(height: 16),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Expanded(child: Text('Pending RIS Requests', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink))),
-                  TextButton(onPressed: () => controller.go(AppPage.issuances), child: const Text('View all')),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 10,
-                runSpacing: 8,
-                children: [
-                  Text('Pending: $pendingCount', style: const TextStyle(fontWeight: FontWeight.w700, color: muted)),
-                  Text('Partially issued: $partialCount', style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFFB54708))),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (pending.isEmpty)
-                const EmptyNote('No pending or partially issued RIS requests.')
-              else
-                dataTable(
-                  context,
-                  columns: const [
-                    DataColumn(label: Text('RIS Reference')),
-                    DataColumn(label: Text('Date')),
-                    DataColumn(label: Text('Office')),
-                    DataColumn(label: Text('Status')),
-                  ],
-                  rows: [
-                    for (final request in pending.take(5))
-                      DataRow(
-                        onSelectChanged: (_) => showRequestDetail(context, controller, request.id),
-                        cells: [
-                          DataCell(Text(request.reference, style: const TextStyle(color: tide, fontWeight: FontWeight.w700))),
-                          DataCell(Text(formatDate(request.date))),
-                          DataCell(Text(InventoryEngine.officeName(state, request.officeId))),
-                          DataCell(StatusPill(label: InventoryEngine.requestStatus(state, request))),
-                        ],
-                      ),
-                  ],
+        const SizedBox(height: 12),
+        _DashboardPair(
+          breakpoint: 780,
+          leftFlex: 3,
+          rightFlex: 2,
+          height: 250,
+          left: _StockMovementChart(controller: controller),
+          right: Panel(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Pending RIS Requests', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ink)),
+                const SizedBox(height: 12),
+                _RequestCount(label: 'Pending', value: pendingCount, color: navy),
+                const Divider(height: 18),
+                _RequestCount(label: 'Partially issued', value: partialCount, color: const Color(0xFFB54708)),
+                const Spacer(),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(onPressed: () => controller.go(AppPage.issuances), child: const Text('View all')),
                 ),
-              if (pending.length > 5)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text('Showing latest 5 of ${pending.length} open requests.', style: const TextStyle(color: muted, fontSize: 12)),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 16),
-        Panel(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(10, 8, 10, 4),
-                child: Row(
+        const SizedBox(height: 12),
+        _DashboardPair(
+          breakpoint: 780,
+          height: 246,
+          left: Panel(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Recent Transactions', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ink)),
+                const SizedBox(height: 4),
+                const Text('Latest 5 records', style: TextStyle(fontSize: 12, color: muted)),
+                const SizedBox(height: 6),
+                Expanded(
+                  child: recent.isEmpty
+                      ? const Center(child: Text('No transactions recorded.', style: TextStyle(color: muted)))
+                      : ListView.separated(
+                          primary: false,
+                          padding: EdgeInsets.zero,
+                          itemCount: recent.length < 5 ? recent.length : 5,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            final row = recent[index];
+                            return InkWell(
+                              onTap: () {
+                                if (row.purchase) {
+                                  showPurchaseDetail(context, controller, row.id);
+                                } else {
+                                  final release = state.issuances.firstWhere((item) => item.id == row.id);
+                                  showRequestDetail(context, controller, release.requestId);
+                                }
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(row.reference, style: const TextStyle(color: tide, fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis),
+                                        Text('${formatDate(row.date)} · ${row.party}', style: const TextStyle(fontSize: 11, color: muted), overflow: TextOverflow.ellipsis),
+                                      ],
+                                    )),
+                                    const SizedBox(width: 6),
+                                    Text(row.kind, style: const TextStyle(fontSize: 12, color: ink)),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          ),
+          right: Panel(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
                   children: [
-                    Text('Recent transactions', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
-                    Spacer(),
-                    Text('Latest 5 records', style: TextStyle(color: muted)),
-                  ],
-                ),
-              ),
-              dataTable(
-                context,
-                columns: const [
-                  DataColumn(label: Text('Reference')),
-                  DataColumn(label: Text('Date')),
-                  DataColumn(label: Text('Type')),
-                  DataColumn(label: Text('Supplier / Office')),
-                ],
-                rows: [
-                  for (final row in recent.take(5))
-                    DataRow(
-                      onSelectChanged: (_) {
-                        if (row.purchase) {
-                          showPurchaseDetail(context, controller, row.id);
-                        } else {
-                          final release = state.issuances.firstWhere((item) => item.id == row.id);
-                          showRequestDetail(context, controller, release.requestId);
-                        }
-                      },
-                      cells: [
-                        DataCell(Text(row.reference, style: const TextStyle(color: tide, fontWeight: FontWeight.w700))),
-                        DataCell(Text(formatDate(row.date))),
-                        DataCell(Text(row.kind)),
-                        DataCell(Text(row.party)),
-                      ],
+                    const Expanded(child: Text('Stock Needing Attention', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ink))),
+                    TextButton(
+                      onPressed: () => controller.go(AppPage.inventory),
+                      style: TextButton.styleFrom(minimumSize: Size.zero, padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                      child: const Text('View all'),
                     ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        Panel(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(10, 8, 10, 4),
-                child: Text('Stock needing attention', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
-              ),
-              if (low.isEmpty)
-                const EmptyNote('All recorded supplies are above their re-order point.')
-              else
-                dataTable(
-                  context,
-                  columns: const [
-                    DataColumn(label: Text('Supply item')),
-                    DataColumn(label: Text('Balance')),
-                    DataColumn(label: Text('Re-order point')),
-                    DataColumn(label: Text('Stock level')),
-                  ],
-                  rows: [
-                    for (final item in low)
-                      DataRow(
-                        onSelectChanged: (_) => controller.go(AppPage.inventory),
-                        cells: [
-                          DataCell(Text('${item.description}  ${item.stockNo}')),
-                          DataCell(Text('${balances[item.id]!.qty} ${item.unit}')),
-                          DataCell(Text('${item.reorder}')),
-                          DataCell(StatusPill(label: InventoryEngine.stockStatus(item, balances[item.id]!))),
-                        ],
-                      ),
                   ],
                 ),
-            ],
+                const SizedBox(height: 4),
+                Text('${low.length} items at or below re-order point', style: const TextStyle(fontSize: 12, color: muted)),
+                const SizedBox(height: 6),
+                Expanded(
+                  child: low.isEmpty
+                      ? Center(child: Text(state.items.isEmpty ? 'No supplies registered.' : 'All supplies are above their re-order point.', textAlign: TextAlign.center, style: const TextStyle(color: muted)))
+                      : ListView.separated(
+                          primary: false,
+                          padding: EdgeInsets.zero,
+                          itemCount: low.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            final item = low[index];
+                            final balance = balances[item.id]!;
+                            return InkWell(
+                              onTap: () => controller.go(AppPage.inventory),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(item.description, style: const TextStyle(fontWeight: FontWeight.w700, color: ink), overflow: TextOverflow.ellipsis),
+                                        Text('${item.stockNo} · ${balance.qty} ${item.unit} · Re-order: ${item.reorder}', style: const TextStyle(fontSize: 11, color: muted), overflow: TextOverflow.ellipsis),
+                                      ],
+                                    )),
+                                    const SizedBox(width: 6),
+                                    StatusPill(label: InventoryEngine.stockStatus(item, balance)),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
     );
   }
+}
+
+class _DashboardPair extends StatelessWidget {
+  const _DashboardPair({required this.left, required this.right, required this.height, required this.breakpoint, this.leftFlex = 1, this.rightFlex = 1});
+  final Widget left;
+  final Widget right;
+  final double height;
+  final double breakpoint;
+  final int leftFlex;
+  final int rightFlex;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < breakpoint) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: height, child: left),
+              const SizedBox(height: 12),
+              SizedBox(height: height, child: right),
+            ],
+          );
+        }
+        return SizedBox(
+          height: height,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: leftFlex, child: left),
+              const SizedBox(width: 12),
+              Expanded(flex: rightFlex, child: right),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _RequestCount extends StatelessWidget {
+  const _RequestCount({required this.label, required this.value, required this.color});
+  final String label;
+  final int value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: Text(label, style: const TextStyle(color: muted, fontSize: 13, fontWeight: FontWeight.w600))),
+      const SizedBox(width: 8),
+      Text('$value', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 26)),
+    ],
+  );
 }
 
 class _Recent {
@@ -219,25 +271,30 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Panel(
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: SizedBox(
+        height: 84,
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(
             children: [
               Expanded(child: Text(label, style: const TextStyle(color: muted, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis)),
               const SizedBox(width: 6),
-              CircleAvatar(radius: 16, backgroundColor: tint.withValues(alpha: 0.1), child: Icon(icon, size: 16, color: tint)),
+              CircleAvatar(radius: 13, backgroundColor: tint.withValues(alpha: 0.1), child: Icon(icon, size: 14, color: tint)),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(value, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: tint)),
+            child: Text(value, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: tint)),
           ),
-          const SizedBox(height: 4),
-          Text(foot, style: const TextStyle(color: muted, fontSize: 12.5), maxLines: 1, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: 2),
+          Text(foot, style: const TextStyle(color: muted, fontSize: 11.5), maxLines: 1, overflow: TextOverflow.ellipsis),
         ],
+        ),
       ),
     );
   }
@@ -255,7 +312,7 @@ class _StockMovementChart extends StatefulWidget {
 class _StockMovementChartState extends State<_StockMovementChart> {
   int year = DateTime.now().year;
   static const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  static const plotHeight = 156.0;
+  static const plotHeight = 112.0;
 
   @override
   Widget build(BuildContext context) {
@@ -289,22 +346,27 @@ class _StockMovementChartState extends State<_StockMovementChart> {
     final sortedYears = years.toList()..sort((a, b) => b.compareTo(a));
 
     return Panel(
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               const Expanded(child: Text('Stock Movement', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink))),
-              FilterMenu<int>(
-                value: selected,
-                width: 116,
-                items: [for (final option in sortedYears) DropdownMenuItem(value: option, child: Text('$option'))],
-                onChanged: (value) => setState(() => year = value ?? currentYear),
+              SizedBox(
+                width: 88,
+                height: 32,
+                child: FilterMenu<int>(
+                  value: selected,
+                  width: 88,
+                  items: [for (final option in sortedYears) DropdownMenuItem(value: option, child: Text('$option', style: const TextStyle(fontSize: 12)))],
+                  onChanged: (value) => setState(() => year = value ?? currentYear),
+                ),
               ),
             ],
           ),
-          const Text('Monthly number of purchase records and actual releases', style: TextStyle(color: muted, fontSize: 12.5)),
-          const SizedBox(height: 12),
+          const Text('Monthly transactions', style: TextStyle(color: muted, fontSize: 11.5)),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 20,
             runSpacing: 8,
@@ -313,10 +375,10 @@ class _StockMovementChartState extends State<_StockMovementChart> {
               _legend(tide, 'Issuances'),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 6),
           LayoutBuilder(
             builder: (context, constraints) {
-              final chartWidth = constraints.maxWidth < 660 ? 660.0 : constraints.maxWidth;
+              final chartWidth = constraints.maxWidth < 380 ? 380.0 : constraints.maxWidth;
               return SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: SizedBox(
@@ -326,8 +388,8 @@ class _StockMovementChartState extends State<_StockMovementChart> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width: 36,
-                        height: plotHeight + 12,
+                        width: 26,
+                        height: plotHeight + 8,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,8 +430,8 @@ class _StockMovementChartState extends State<_StockMovementChart> {
                                             ],
                                           ),
                                         ),
-                                        const SizedBox(height: 7),
-                                        Text(months[i], style: const TextStyle(fontSize: 10, color: muted)),
+                                        const SizedBox(height: 5),
+                                        Text(months[i], style: const TextStyle(fontSize: 9, color: muted)),
                                       ],
                                     ),
                                   ),
@@ -386,8 +448,8 @@ class _StockMovementChartState extends State<_StockMovementChart> {
           ),
           if (peak == 0)
             const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: Text('No stock movements recorded for this year.', style: TextStyle(color: muted)),
+              padding: EdgeInsets.only(top: 2),
+              child: Text('No movements recorded for this year.', style: TextStyle(color: muted, fontSize: 11)),
             ),
         ],
       ),
@@ -406,7 +468,7 @@ class _StockMovementChartState extends State<_StockMovementChart> {
   Widget _bar(int value, int maximum, Color color, String label) => Tooltip(
     message: '$label: $value',
     child: Container(
-      width: 14,
+      width: 9,
       height: value == 0 ? 1 : plotHeight * value / maximum,
       decoration: BoxDecoration(
         color: value == 0 ? Colors.transparent : color,
