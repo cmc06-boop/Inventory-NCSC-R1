@@ -46,8 +46,7 @@ class _AccountPageState extends State<AccountPage> {
   @override
   Widget build(BuildContext context) {
     final audit = widget.controller.state!.audit;
-    return ListView(
-      padding: pagePadding,
+    return PageLayout(
       children: [
         PageHeading(title: 'My Account', subtitle: 'Signed in as ${widget.controller.session?.username ?? 'administrator'}. The account is stored in the local database.'),
         Panel(

@@ -13,8 +13,7 @@ class OfficesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final offices = controller.state!.offices;
-    return ListView(
-      padding: pagePadding,
+    return PageLayout(
       children: [
         PageHeading(
           title: 'Office Reference',

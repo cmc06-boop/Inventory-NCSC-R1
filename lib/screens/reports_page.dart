@@ -41,8 +41,7 @@ class _ReportsPageState extends State<ReportsPage> {
     final safePage = page.clamp(0, pages - 1);
     final visible = slicePage(rows, safePage);
 
-    return ListView(
-      padding: pagePadding,
+    return PageLayout(
       children: [
         const PageHeading(
           title: 'Reports',

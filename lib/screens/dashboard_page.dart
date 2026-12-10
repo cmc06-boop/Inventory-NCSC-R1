@@ -25,8 +25,7 @@ class DashboardPage extends StatelessWidget {
       ...state.issuances.where((row) => row.active).map((row) => _Recent(row.id, row.reference, row.date, row.createdAt, 'Issuance', InventoryEngine.officeName(state, row.officeId), false)),
     ]..sort((a, b) => b.date.compareTo(a.date) != 0 ? b.date.compareTo(a.date) : b.createdAt.compareTo(a.createdAt));
 
-    return ListView(
-      padding: pagePadding,
+    return PageLayout(
       children: [
         const PageHeading(title: 'Dashboard', subtitle: 'Your recorded stock at a glance.'),
         Row(

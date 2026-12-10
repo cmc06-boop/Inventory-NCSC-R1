@@ -40,8 +40,7 @@ class _InventoryPageState extends State<InventoryPage> {
     final pages = pageCount(items.length);
     final safePage = page.clamp(0, pages - 1);
 
-    return ListView(
-      padding: pagePadding,
+    return PageLayout(
       children: [
         PageHeading(
           title: 'Inventory',

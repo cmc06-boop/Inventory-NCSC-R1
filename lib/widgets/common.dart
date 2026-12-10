@@ -5,6 +5,56 @@ import '../theme/app_theme.dart';
 
 const pagePadding = EdgeInsets.fromLTRB(24, 20, 24, 28);
 
+/// Shared navigation controls displayed alongside the page heading.
+class PageHeaderActions extends InheritedWidget {
+  const PageHeaderActions({super.key, required this.actions, required super.child});
+
+  final List<Widget> actions;
+
+  static List<Widget> of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PageHeaderActions>()?.actions ?? const [];
+
+  @override
+  bool updateShouldNotify(PageHeaderActions oldWidget) => actions != oldWidget.actions;
+}
+
+/// Keeps the page heading and navigation controls aligned at the top,
+/// with only the content below scrolling.
+class PageLayout extends StatelessWidget {
+  const PageLayout({super.key, required this.children}) : assert(children.length > 0);
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final headerActions = PageHeaderActions.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: children.first),
+              if (headerActions.isNotEmpty) ...[
+                const SizedBox(width: 12),
+                Row(mainAxisSize: MainAxisSize.min, children: headerActions),
+              ],
+            ],
+          ),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
+            children: children.skip(1).toList(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class PageHeading extends StatelessWidget {
   const PageHeading({super.key, required this.title, required this.subtitle, this.actions = const []});
 

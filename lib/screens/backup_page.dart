@@ -31,8 +31,7 @@ class _BackupPageState extends State<BackupPage> {
   @override
   Widget build(BuildContext context) {
     final last = widget.controller.state?.lastBackup;
-    return ListView(
-      padding: pagePadding,
+    return PageLayout(
       children: [
         const PageHeading(
           title: 'Backup & Restore',

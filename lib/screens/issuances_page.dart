@@ -42,8 +42,7 @@ class _IssuancesPageState extends State<IssuancesPage> {
     final pages = pageCount(rows.length);
     final safePage = page.clamp(0, pages - 1);
 
-    return ListView(
-      padding: pagePadding,
+    return PageLayout(
       children: [
         PageHeading(
           title: 'Issuances',

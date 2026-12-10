@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../state/inventory_controller.dart';
 import '../theme/app_theme.dart';
+import '../widgets/common.dart';
 import 'account_page.dart';
 import 'backup_page.dart';
 import 'dashboard_page.dart';
@@ -74,43 +75,31 @@ class _InventoryShellState extends State<InventoryShell> {
         children: [
           _Sidebar(controller: controller),
           Expanded(
-            child: Column(
-              children: [
-                Container(
-                  height: 64,
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  color: cream,
-                  child: Row(
-                    children: [
-                      const Spacer(),
-                      _HeaderAction(
-                        controller: controller,
-                        page: AppPage.settings,
-                        tooltip: 'Settings',
-                        icon: Icons.settings_outlined,
-                      ),
-                      const SizedBox(width: 8),
-                      _HeaderAction(
-                        controller: controller,
-                        page: AppPage.account,
-                        tooltip: 'My Account: ${state.account.name}',
-                        icon: Icons.person_outline,
-                      ),
-                    ],
-                  ),
+            child: PageHeaderActions(
+              actions: [
+                _HeaderAction(
+                  controller: controller,
+                  page: AppPage.settings,
+                  tooltip: 'Settings',
+                  icon: Icons.settings_outlined,
                 ),
-                Expanded(
-                  child: Theme(
-                    data: Theme.of(context).copyWith(
-                      dataTableTheme: Theme.of(context).dataTableTheme.copyWith(
-                            dataRowMinHeight: state.settings.compact ? 36 : 48,
-                            dataRowMaxHeight: state.settings.compact ? 44 : 64,
-                          ),
-                    ),
-                    child: page,
-                  ),
+                const SizedBox(width: 8),
+                _HeaderAction(
+                  controller: controller,
+                  page: AppPage.account,
+                  tooltip: 'My Account: ${state.account.name}',
+                  icon: Icons.person_outline,
                 ),
               ],
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  dataTableTheme: Theme.of(context).dataTableTheme.copyWith(
+                    dataRowMinHeight: state.settings.compact ? 36 : 48,
+                    dataRowMaxHeight: state.settings.compact ? 44 : 64,
+                  ),
+                ),
+                child: page,
+              ),
             ),
           ),
         ],

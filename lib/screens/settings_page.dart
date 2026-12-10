@@ -60,8 +60,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: pagePadding,
+    return PageLayout(
       children: [
         const PageHeading(title: 'Settings', subtitle: 'Organization details used in your reports.'),
         Panel(
