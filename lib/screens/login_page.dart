@@ -186,12 +186,12 @@ class _LoginPageState extends State<LoginPage> {
                     textAlign: TextAlign.center,
                     style: _labelStyle,
                   ),
-                  SizedBox(height: widget.setup ? 15 : 32),
+                  SizedBox(height: widget.setup ? 15 : 25),
                   Text(
                     widget.setup ? 'Admin Account Setup' : 'Login',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: widget.setup ? 29 : 24,
+                      fontSize: widget.setup ? 29 : 27,
                       height: 1.1,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0,
@@ -248,7 +248,7 @@ class _LoginPageState extends State<LoginPage> {
                             const SizedBox(width: 8),
                           ],
                           Flexible(child: Text(
-                            busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'Login',
+                            busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'LOGIN',
                             style: TextStyle(fontSize: widget.setup ? 21 : 18, fontWeight: FontWeight.w700),
                           )),
                           if (widget.setup) ...[
