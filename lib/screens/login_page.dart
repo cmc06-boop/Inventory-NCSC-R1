@@ -268,7 +268,7 @@ class _LoginPageState extends State<LoginPage> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Flexible(child: Text(
-                                        busy ? 'Please wait' : widget.setup ? 'Create' : 'LOGIN',
+                                        busy ? 'Please wait' : widget.setup ? 'CREATE' : 'LOGIN',
                                         style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                                       )),
                                     ],
