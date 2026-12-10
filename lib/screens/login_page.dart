@@ -206,40 +206,46 @@ class _LoginPageState extends State<LoginPage> {
                       style: TextStyle(color: widget.controller.messageIsError ? signal : navy)),
                   ],
                   SizedBox(height: widget.setup ? 18 : 24),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFFD20D27), Color(0xFF79000C)]),
-                      borderRadius: BorderRadius.circular(40),
-                      boxShadow: const [BoxShadow(color: Color(0x33780000), blurRadius: 18, offset: Offset(0, 9))],
-                    ),
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        disabledBackgroundColor: Colors.transparent,
-                        foregroundColor: Colors.white,
-                        disabledForegroundColor: Colors.white70,
-                        minimumSize: Size(0, widget.setup ? 61 : 42),
-                        tapTargetSize: widget.setup ? MaterialTapTargetSize.padded : MaterialTapTargetSize.shrinkWrap,
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.setup ? 14 : 6),
-                        shape: const StadiumBorder(),
-                      ),
-                      onPressed: busy ? null : _submit,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (!widget.setup) ...[
-                            const Icon(Icons.login_rounded, size: 19),
-                            const SizedBox(width: 8),
-                          ],
-                          Flexible(child: Text(
-                            busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'LOGIN',
-                            style: TextStyle(fontSize: widget.setup ? 21 : 18, fontWeight: FontWeight.w700),
-                          )),
-                          if (widget.setup) ...[
-                            const SizedBox(width: 12),
-                            const Icon(Icons.arrow_forward_rounded, size: 23),
-                          ],
-                        ],
+                  Align(
+                    alignment: Alignment.center,
+                    child: SizedBox(
+                      width: widget.setup ? double.infinity : 170,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(colors: [Color(0xFFD20D27), Color(0xFF79000C)]),
+                          borderRadius: BorderRadius.circular(40),
+                          boxShadow: const [BoxShadow(color: Color(0x33780000), blurRadius: 18, offset: Offset(0, 9))],
+                        ),
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            disabledBackgroundColor: Colors.transparent,
+                            foregroundColor: Colors.white,
+                            disabledForegroundColor: Colors.white70,
+                            minimumSize: Size(0, widget.setup ? 61 : 42),
+                            tapTargetSize: widget.setup ? MaterialTapTargetSize.padded : MaterialTapTargetSize.shrinkWrap,
+                            padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.setup ? 14 : 6),
+                            shape: const StadiumBorder(),
+                          ),
+                          onPressed: busy ? null : _submit,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (!widget.setup) ...[
+                                const Icon(Icons.login_rounded, size: 19),
+                                const SizedBox(width: 8),
+                              ],
+                              Flexible(child: Text(
+                                busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'LOGIN',
+                                style: TextStyle(fontSize: widget.setup ? 21 : 18, fontWeight: FontWeight.w700),
+                              )),
+                              if (widget.setup) ...[
+                                const SizedBox(width: 12),
+                                const Icon(Icons.arrow_forward_rounded, size: 23),
+                              ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
