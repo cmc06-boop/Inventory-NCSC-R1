@@ -117,7 +117,7 @@ class _LoginPageState extends State<LoginPage> {
                     padding: EdgeInsets.fromLTRB(20, 24, wide ? 92 : 20, 24),
                     child: SizedBox(
                       width: panelWidth,
-                      child: _form(wide ? constraints.maxHeight * (widget.setup ? .66 : .57) : 0),
+                      child: _form(wide ? constraints.maxHeight * (widget.setup ? .70 : .57) : 0),
                     ),
                   ),
                 ),
@@ -177,13 +177,32 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       child: Image.asset(
                         'assets/ncsc-logo.png',
-                        width: widget.setup ? 64 : 72,
-                        height: widget.setup ? 64 : 72,
+                        width: widget.setup ? 58 : 72,
+                        height: widget.setup ? 58 : 72,
                         fit: BoxFit.contain,
                         semanticLabel: 'NCSC logo',
                       ),
                     ),
                   ),
+                  if (widget.setup) ...[
+                    const SizedBox(height: 7),
+                    const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'National Commission of Senior Citizens',
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _labelColor),
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    const Text(
+                      'Region I',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _labelColor),
+                    ),
+                  ],
                   SizedBox(height: widget.setup ? 14 : 18),
                   Text(
                     widget.setup ? 'Admin Account Setup' : 'Login',
