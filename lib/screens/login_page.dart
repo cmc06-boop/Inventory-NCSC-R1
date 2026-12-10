@@ -73,8 +73,8 @@ class _LoginPageState extends State<LoginPage> {
           final reservedPanelWidth =
               (constraints.maxWidth * .33).clamp(365.0, 530.0).toDouble();
           final panelWidth = wide
-              ? (reservedPanelWidth - 60).clamp(305.0, 470.0).toDouble()
-              : (constraints.maxWidth - 40).clamp(0.0, 490.0).toDouble();
+              ? (reservedPanelWidth - 90).clamp(275.0, 440.0).toDouble()
+              : (constraints.maxWidth - 40).clamp(0.0, 440.0).toDouble();
           return Stack(
             fit: StackFit.expand,
             children: [
@@ -142,7 +142,7 @@ class _LoginPageState extends State<LoginPage> {
               child: IgnorePointer(child: CustomPaint(painter: _PanelArc())),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(34, widget.setup ? 20 : 24, 34, widget.setup ? 20 : 28),
+              padding: EdgeInsets.fromLTRB(28, widget.setup ? 20 : 24, 28, widget.setup ? 20 : 28),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
