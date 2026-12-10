@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
+import '../state/inventory_controller.dart';
 import '../theme/app_theme.dart';
 
 const pagePadding = EdgeInsets.fromLTRB(24, 20, 24, 28);
@@ -51,6 +52,95 @@ class PageLayout extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Shared, bounded management popup with a fixed heading and scrollable body.
+class ManagementDialog extends StatefulWidget {
+  const ManagementDialog({
+    super.key,
+    required this.controller,
+    required this.width,
+    required this.children,
+    this.busy = false,
+  }) : assert(children.length > 0);
+
+  final InventoryController controller;
+  final double width;
+  final List<Widget> children;
+  final bool busy;
+
+  @override
+  State<ManagementDialog> createState() => _ManagementDialogState();
+}
+
+class _ManagementDialogState extends State<ManagementDialog> {
+  late final int _initialMessage = widget.controller.messageToken;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxHeight = (MediaQuery.sizeOf(context).height - 48).clamp(0.0, 740.0).toDouble();
+    return PopScope(
+      canPop: !widget.busy,
+      child: Dialog(
+        backgroundColor: Colors.white,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: widget.width, maxHeight: maxHeight),
+          child: SizedBox(
+            width: widget.width,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: widget.children.first),
+                      IconButton(
+                        tooltip: 'Close',
+                        onPressed: widget.busy ? null : () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close, color: muted),
+                      ),
+                    ],
+                  ),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ...widget.children.skip(1),
+                          ListenableBuilder(
+                            listenable: widget.controller,
+                            builder: (context, _) {
+                              final controller = widget.controller;
+                              final message = controller.message;
+                              if (controller.messageToken == _initialMessage ||
+                                  message == null || controller.session == null) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Text(message, style: TextStyle(
+                                  color: controller.messageIsError ? signal : navy,
+                                )),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -58,7 +58,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return PageLayout(
+    return ManagementDialog(
+      controller: widget.controller,
+      width: 760,
       children: [
         const PageHeading(title: 'Settings', subtitle: 'Organization details used in your reports.'),
         Panel(
@@ -96,7 +98,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _grid(List<Widget> children) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.maxWidth > 900 ? (constraints.maxWidth - 24) / 3 : constraints.maxWidth;
+        final width = constraints.maxWidth >= 480 ? (constraints.maxWidth - 12) / 2 : constraints.maxWidth;
         return Wrap(
           spacing: 12,
           runSpacing: 12,

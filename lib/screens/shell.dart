@@ -65,9 +65,7 @@ class _InventoryShellState extends State<InventoryShell> {
       AppPage.issuances => IssuancesPage(controller: controller),
       AppPage.offices => OfficesPage(controller: controller),
       AppPage.reports => ReportsPage(controller: controller),
-      AppPage.settings => SettingsPage(controller: controller),
-      AppPage.backup => BackupPage(controller: controller),
-      AppPage.account => AccountPage(controller: controller),
+      AppPage.settings || AppPage.backup || AppPage.account => DashboardPage(controller: controller),
     };
 
     return Scaffold(
@@ -107,6 +105,21 @@ class _InventoryShellState extends State<InventoryShell> {
     );
   }
 
+}
+
+Future<void> _openManagementDialog(BuildContext context, InventoryController controller, AppPage page) async {
+  if (controller.session == null) return;
+  final content = switch (page) {
+    AppPage.settings => SettingsPage(controller: controller),
+    AppPage.backup => BackupPage(controller: controller),
+    AppPage.account => AccountPage(controller: controller),
+    _ => throw ArgumentError.value(page, 'page'),
+  };
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => content,
+  );
 }
 
 class _Sidebar extends StatelessWidget {
@@ -186,7 +199,13 @@ class _NavButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
-          onTap: () => controller.go(page),
+          onTap: () {
+            if (page == AppPage.backup) {
+              _openManagementDialog(context, controller, page);
+            } else {
+              controller.go(page);
+            }
+          },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
@@ -218,12 +237,11 @@ class _HeaderAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selected = controller.page == page;
     return IconButton(
       tooltip: tooltip,
-      onPressed: () => controller.go(page),
+      onPressed: () => _openManagementDialog(context, controller, page),
       style: IconButton.styleFrom(
-        backgroundColor: selected ? tide : Colors.transparent,
+        backgroundColor: Colors.transparent,
         foregroundColor: navy,
         minimumSize: const Size(40, 40),
       ),

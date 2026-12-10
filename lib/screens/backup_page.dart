@@ -21,6 +21,7 @@ class _BackupPageState extends State<BackupPage> {
   final password = TextEditingController();
   String? source;
   bool busy = false;
+  String? error;
 
   @override
   void dispose() {
@@ -31,7 +32,10 @@ class _BackupPageState extends State<BackupPage> {
   @override
   Widget build(BuildContext context) {
     final last = widget.controller.state?.lastBackup;
-    return PageLayout(
+    return ManagementDialog(
+      controller: widget.controller,
+      width: 820,
+      busy: busy,
       children: [
         const PageHeading(
           title: 'Backup & Restore',
@@ -102,6 +106,10 @@ class _BackupPageState extends State<BackupPage> {
             ),
           ],
         ),
+        if (error != null) ...[
+          const SizedBox(height: 12),
+          Text(error!, style: const TextStyle(color: signal)),
+        ],
         if (busy) ...[
           const SizedBox(height: 16),
           const LinearProgressIndicator(),
@@ -113,12 +121,15 @@ class _BackupPageState extends State<BackupPage> {
   Future<void> _create() async {
     final folder = await FilePicker.platform.getDirectoryPath(dialogTitle: 'Save inventory backup here');
     if (folder == null || !mounted) return;
-    setState(() => busy = true);
+    setState(() {
+      busy = true;
+      error = null;
+    });
     try {
       await widget.controller.createBackup(folder);
-    } on InventoryException catch (error) {
+    } catch (exception) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
+        setState(() => error = exception is InventoryException ? exception.message : exception.toString());
       }
     } finally {
       if (mounted) setState(() => busy = false);
@@ -131,6 +142,7 @@ class _BackupPageState extends State<BackupPage> {
     if (path == null || !mounted) return;
     setState(() {
       source = path;
+      error = null;
       password.clear();
     });
   }
@@ -138,13 +150,19 @@ class _BackupPageState extends State<BackupPage> {
   Future<void> _restore() async {
     final path = source;
     if (path == null) return;
-    setState(() => busy = true);
+    setState(() {
+      busy = true;
+      error = null;
+    });
     try {
       await widget.controller.restoreBackup(path, password.text);
-    } on InventoryException catch (error) {
+      if (mounted) Navigator.of(context).pop();
+    } catch (exception) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
-        setState(() => busy = false);
+        setState(() {
+          error = exception is InventoryException ? exception.message : exception.toString();
+          busy = false;
+        });
       }
     }
   }

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../format.dart';
 import '../logic/inventory_engine.dart';
 import '../state/inventory_controller.dart';
 import '../theme/app_theme.dart';
@@ -45,8 +44,9 @@ class _AccountPageState extends State<AccountPage> {
 
   @override
   Widget build(BuildContext context) {
-    final audit = widget.controller.state!.audit;
-    return PageLayout(
+    return ManagementDialog(
+      controller: widget.controller,
+      width: 560,
       children: [
         PageHeading(title: 'My Account', subtitle: 'Signed in as ${widget.controller.session?.username ?? 'administrator'}. The account is stored in the local database.'),
         Panel(
@@ -68,10 +68,6 @@ class _AccountPageState extends State<AccountPage> {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  OutlinedButton(
-                    onPressed: widget.controller.signOut,
-                    child: const Text('Sign out'),
-                  ),
                   const Spacer(),
                   OutlinedButton(
                     onPressed: () async {
@@ -101,23 +97,7 @@ class _AccountPageState extends State<AccountPage> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Recent activity', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
-              const SizedBox(height: 8),
-              for (final entry in audit.take(12))
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(entry.action),
-                  subtitle: Text('${entry.details}\n${formatTimestamp(entry.at)} · ${entry.user}'),
-                  isThreeLine: true,
-                ),
-            ],
-          ),
-        ),
+
       ],
     );
   }
