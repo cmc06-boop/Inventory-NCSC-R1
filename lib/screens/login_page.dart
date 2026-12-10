@@ -59,7 +59,7 @@ class _LoginPageState extends State<LoginPage> {
       backgroundColor: const Color(0xFF061C2B),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final wide = constraints.maxWidth >= 850;
+          final wide = constraints.maxWidth >= 850 && constraints.maxHeight >= 580;
           final panelWidth = wide
               ? (constraints.maxWidth * .35).clamp(365.0, 530.0).toDouble()
               : (constraints.maxWidth - 40).clamp(0.0, 530.0).toDouble();
@@ -67,7 +67,7 @@ class _LoginPageState extends State<LoginPage> {
             fit: StackFit.expand,
             children: [
               const CustomPaint(painter: _WarehousePainter()),
-              if (wide)
+              if (wide && constraints.maxHeight >= 580)
                 Positioned(
                   left: 0,
                   top: 0,
@@ -437,9 +437,9 @@ class _WarehousePainter extends CustomPainter {
     }
     for (var i = 0; i < 5; i++) {
       final x = 565.0 + i * 140;
-      canvas.drawRect(Rect.fromLTWH(x, 100 - i * 16, 13, 655 + i * 16),
+      canvas.drawRect(Rect.fromLTWH(x, 100.0 - i * 16, 13, 655.0 + i * 16),
         Paint()..color = const Color(0xFF164157));
-      canvas.drawRect(Rect.fromLTWH(x, 100 - i * 16, 3, 655 + i * 16),
+      canvas.drawRect(Rect.fromLTWH(x, 100.0 - i * 16, 3, 655.0 + i * 16),
         Paint()..color = const Color(0xFF42738A));
     }
     canvas.drawRect(const Rect.fromLTWH(0, 0, 1600, 900), Paint()..shader = const LinearGradient(
