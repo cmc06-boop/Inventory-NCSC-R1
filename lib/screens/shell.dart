@@ -143,9 +143,13 @@ class _Sidebar extends StatelessWidget {
               ],
             ),
           ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 18),
+            child: Divider(height: 1, thickness: 1, color: Color(0x40FFFFFF)),
+          ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(top: 16, bottom: 8),
               children: [
                 _NavButton(controller: controller, page: AppPage.dashboard, icon: Icons.space_dashboard_outlined, label: 'Dashboard'),
                 _NavButton(controller: controller, page: AppPage.inventory, icon: Icons.inventory_2_outlined, label: 'Inventory'),
