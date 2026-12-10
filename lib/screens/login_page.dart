@@ -125,7 +125,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _form(double minHeight) {
-    final highlighted = !widget.setup && !busy && _loginHovered;
+    final highlighted = !busy && _loginHovered;
     final duration = MediaQuery.of(context).disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 180);
@@ -172,36 +172,36 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       child: Image.asset(
                         'assets/ncsc-logo.png',
-                        width: 72,
-                        height: 72,
+                        width: widget.setup ? 64 : 72,
+                        height: widget.setup ? 64 : 72,
                         fit: BoxFit.contain,
                         semanticLabel: 'NCSC logo',
                       ),
                     ),
                   ),
-                  SizedBox(height: widget.setup ? 15 : 18),
+                  SizedBox(height: widget.setup ? 14 : 18),
                   Text(
                     widget.setup ? 'Admin Account Setup' : 'Login',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: widget.setup ? 29 : 27,
+                      fontSize: widget.setup ? 23 : 27,
                       height: 1.1,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0,
                       color: _labelColor,
                     ),
                   ),
-                  SizedBox(height: widget.setup ? 12 : 23),
+                  SizedBox(height: widget.setup ? 16 : 23),
                   if (widget.setup) ...[
                     _field('Full name', name, Icons.person_outline),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                   ],
                   _field('Username', username, Icons.person_outline),
-                  SizedBox(height: widget.setup ? 20 : 14),
+                  SizedBox(height: widget.setup ? 10 : 14),
                   _field('Password', password, Icons.lock_outline,
                     secret: true, last: !widget.setup, toggle: true),
                   if (widget.setup) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     _field('Confirm password', confirmation, Icons.lock_outline, secret: true, last: true),
                     const SizedBox(height: 8),
                     const Text('Use at least 12 characters.', style: TextStyle(color: muted, fontSize: 12)),
@@ -219,11 +219,11 @@ class _LoginPageState extends State<LoginPage> {
                   Align(
                     alignment: Alignment.center,
                     child: SizedBox(
-                      width: widget.setup ? double.infinity : 170,
+                      width: widget.setup ? 220 : 170,
                       child: MouseRegion(
-                        cursor: !widget.setup && !busy ? SystemMouseCursors.click : SystemMouseCursors.basic,
-                        onEnter: widget.setup ? null : (_) => setState(() => _loginHovered = true),
-                        onExit: widget.setup ? null : (_) => setState(() => _loginHovered = false),
+                        cursor: !busy ? SystemMouseCursors.click : SystemMouseCursors.basic,
+                        onEnter: (_) => setState(() => _loginHovered = true),
+                        onExit: (_) => setState(() => _loginHovered = false),
                         child: AnimatedScale(
                           scale: highlighted ? 1.04 : 1,
                           duration: duration,
@@ -246,14 +246,12 @@ class _LoginPageState extends State<LoginPage> {
                                     disabledBackgroundColor: Colors.transparent,
                                     foregroundColor: Colors.white,
                                     disabledForegroundColor: Colors.white70,
-                                    minimumSize: Size(0, widget.setup ? 61 : 40),
-                                    tapTargetSize: widget.setup ? MaterialTapTargetSize.padded : MaterialTapTargetSize.shrinkWrap,
-                                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.setup ? 14 : 5),
+                                    minimumSize: const Size(0, 40),
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                                     shape: const StadiumBorder(),
                                   ).copyWith(
-                                    overlayColor: widget.setup
-                                        ? null
-                                        : WidgetStateProperty.resolveWith<Color?>((states) {
+                                    overlayColor: WidgetStateProperty.resolveWith<Color?>((states) {
                                             if (states.contains(WidgetState.pressed) ||
                                                 states.contains(WidgetState.focused)) {
                                               return const Color(0x1FFFFFFF);
@@ -267,12 +265,8 @@ class _LoginPageState extends State<LoginPage> {
                                     children: [
                                       Flexible(child: Text(
                                         busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'LOGIN',
-                                        style: TextStyle(fontSize: widget.setup ? 21 : 17, fontWeight: FontWeight.w700),
+                                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                                       )),
-                                      if (widget.setup) ...[
-                                        const SizedBox(width: 12),
-                                        const Icon(Icons.arrow_forward_rounded, size: 23),
-                                      ],
                                     ],
                                   ),
                                 ),
@@ -308,19 +302,19 @@ class _LoginPageState extends State<LoginPage> {
           textInputAction: last ? TextInputAction.done : TextInputAction.next,
           onSubmitted: last ? (_) => _submit() : null,
           decoration: InputDecoration(
-            isDense: !widget.setup,
-            prefixIcon: Icon(icon, color: const Color(0xFF655C54), size: widget.setup ? 21 : 19),
-            prefixIconConstraints: BoxConstraints(minWidth: widget.setup ? 48 : 40, minHeight: widget.setup ? 48 : 38),
-            suffixIconConstraints: BoxConstraints(minWidth: widget.setup ? 48 : 42, minHeight: widget.setup ? 48 : 38),
+            isDense: true,
+            prefixIcon: Icon(icon, color: const Color(0xFF655C54), size: 19),
+            prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 38),
+            suffixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 38),
             suffixIcon: toggle ? IconButton(
               tooltip: showPassword ? 'Hide password' : 'Show password',
-              style: widget.setup ? null : IconButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.all(6), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+              style: IconButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.all(6), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
               onPressed: () => setState(() => showPassword = !showPassword),
-              icon: Icon(showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: const Color(0xFF655C54), size: widget.setup ? 24 : 19),
+              icon: Icon(showPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: const Color(0xFF655C54), size: 19),
             ) : null,
             filled: true,
             fillColor: Colors.white.withValues(alpha: .26),
-            contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: widget.setup ? 16 : 7),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: Color(0xFFD8C7B2))),
             focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: signal, width: 1.5)),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(13)),
