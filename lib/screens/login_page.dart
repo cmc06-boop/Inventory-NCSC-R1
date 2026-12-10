@@ -162,29 +162,12 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       child: Image.asset(
                         'assets/ncsc-logo.png',
-                        width: 56,
-                        height: 56,
+                        width: 72,
+                        height: 72,
                         fit: BoxFit.contain,
                         semanticLabel: 'NCSC logo',
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 9),
-                  const FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      'National Commission of Senior Citizens',
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: _labelStyle,
-                    ),
-                  ),
-                  const SizedBox(height: 1),
-                  const Text(
-                    'Region I',
-                    textAlign: TextAlign.center,
-                    style: _labelStyle,
                   ),
                   SizedBox(height: widget.setup ? 15 : 25),
                   Text(
