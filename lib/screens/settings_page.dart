@@ -6,6 +6,7 @@ import '../models/inventory_models.dart';
 import '../state/inventory_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import 'offices_page.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key, required this.controller});
@@ -62,7 +63,7 @@ class _SettingsPageState extends State<SettingsPage> {
       controller: widget.controller,
       width: 760,
       children: [
-        const PageHeading(title: 'Settings', subtitle: 'Organization details used in your reports.'),
+        const PageHeading(title: 'Settings', subtitle: 'Manage organization details, report signatories, and offices.'),
         Panel(
           child: Column(
             children: [
@@ -90,7 +91,8 @@ class _SettingsPageState extends State<SettingsPage> {
             ],
           ),
         ),
-
+        const SizedBox(height: 14),
+        OfficeReferencePanel(controller: widget.controller),
       ],
     );
   }

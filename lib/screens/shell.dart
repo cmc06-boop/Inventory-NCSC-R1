@@ -8,7 +8,6 @@ import 'backup_page.dart';
 import 'dashboard_page.dart';
 import 'inventory_page.dart';
 import 'issuances_page.dart';
-import 'offices_page.dart';
 import 'purchases_page.dart';
 import 'reports_page.dart';
 import 'settings_page.dart';
@@ -63,9 +62,8 @@ class _InventoryShellState extends State<InventoryShell> {
       AppPage.inventory => InventoryPage(controller: controller),
       AppPage.purchases => PurchasesPage(controller: controller),
       AppPage.issuances => IssuancesPage(controller: controller),
-      AppPage.offices => OfficesPage(controller: controller),
       AppPage.reports => ReportsPage(controller: controller),
-      AppPage.settings || AppPage.backup || AppPage.account => DashboardPage(controller: controller),
+      AppPage.offices || AppPage.settings || AppPage.backup || AppPage.account => DashboardPage(controller: controller),
     };
 
     return Scaffold(
@@ -165,7 +163,6 @@ class _Sidebar extends StatelessWidget {
                 _NavButton(controller: controller, page: AppPage.inventory, icon: Icons.inventory_2_outlined, label: 'Inventory'),
                 _NavButton(controller: controller, page: AppPage.purchases, icon: Icons.shopping_bag_outlined, label: 'Purchases'),
                 _NavButton(controller: controller, page: AppPage.issuances, icon: Icons.outbox_outlined, label: 'Issuances'),
-                _NavButton(controller: controller, page: AppPage.offices, icon: Icons.account_balance_outlined, label: 'Office Reference'),
                 _NavButton(controller: controller, page: AppPage.reports, icon: Icons.description_outlined, label: 'Reports'),
               ],
             ),
