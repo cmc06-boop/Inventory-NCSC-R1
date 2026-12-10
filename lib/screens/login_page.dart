@@ -384,7 +384,7 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
         child: Stack(
           children: [
             Positioned(
-              left: 90, top: 193, right: 20,
+              left: 90, top: 178, right: 20,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
