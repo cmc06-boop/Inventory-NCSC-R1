@@ -106,7 +106,7 @@ class _LoginPageState extends State<LoginPage> {
                     padding: EdgeInsets.fromLTRB(20, 24, wide ? 72 : 20, 24),
                     child: SizedBox(
                       width: panelWidth,
-                      child: _form(wide ? constraints.maxHeight * (widget.setup ? .66 : .54) : 0),
+                      child: _form(wide ? constraints.maxHeight * (widget.setup ? .66 : .57) : 0),
                     ),
                   ),
                 ),
@@ -142,7 +142,7 @@ class _LoginPageState extends State<LoginPage> {
               child: IgnorePointer(child: CustomPaint(painter: _PanelArc())),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 34, vertical: widget.setup ? 20 : 24),
+              padding: EdgeInsets.fromLTRB(34, widget.setup ? 20 : 24, 34, widget.setup ? 20 : 28),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -180,13 +180,13 @@ class _LoginPageState extends State<LoginPage> {
                       style: _labelStyle,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 1),
                   const Text(
                     'Region I',
                     textAlign: TextAlign.center,
                     style: _labelStyle,
                   ),
-                  SizedBox(height: widget.setup ? 15 : 18),
+                  SizedBox(height: widget.setup ? 15 : 32),
                   Text(
                     widget.setup ? 'Admin Account Setup' : 'Login',
                     textAlign: TextAlign.center,
