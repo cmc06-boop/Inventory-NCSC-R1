@@ -36,6 +36,7 @@ dependencies:
   path_provider: ^2.1.5
   material_ui: ^1.13.0
   pdf: ^3.13.1
+  printing: ^5.15.1
   sqlite3: ^3.9.3
   cryptography: ^2.9.0
   path: ^1.9.1

@@ -38,8 +38,8 @@ Future<void> openSavedReport(BuildContext context, Map<String, dynamic> report) 
   );
 }
 
-Future<void> downloadReport(Map<String, dynamic> report) async {
-  final bytes = await ReportPdf.build(report);
+Future<void> downloadReport(Map<String, dynamic> report, {List<int>? bytes}) async {
+  final output = bytes ?? await ReportPdf.build(report);
   final kind = report['kind'] == 'stock' ? 'appendix-58-stock-card' : 'appendix-66-rpci';
   final stamp = (report['asOf'] ?? report['createdAt'] ?? 'report').toString().replaceAll(':', '-');
   var path = await FilePicker.platform.saveFile(
@@ -50,7 +50,7 @@ Future<void> downloadReport(Map<String, dynamic> report) async {
   );
   if (path == null) return;
   if (!path.toLowerCase().endsWith('.pdf')) path = '$path.pdf';
-  await File(path).writeAsBytes(bytes);
+  await File(path).writeAsBytes(output);
 }
 
 class _RpciFlow extends StatefulWidget {
