@@ -102,17 +102,6 @@ class _BackupPageState extends State<BackupPage> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Where this computer keeps the live database', style: TextStyle(fontWeight: FontWeight.w800, color: ink)),
-              const SizedBox(height: 6),
-              SelectableText(widget.controller.storagePath ?? 'The database path will appear after the first save.', style: const TextStyle(color: muted)),
-            ],
-          ),
-        ),
         if (busy) ...[
           const SizedBox(height: 16),
           const LinearProgressIndicator(),
