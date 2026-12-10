@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -381,7 +382,7 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
     builder: (context, child) {
       final t = _motion.value * math.pi * 2 + phase;
       return Transform.translate(
-        offset: Offset(0, _motion.isAnimating ? math.sin(t) * 4.5 : 0),
+        offset: Offset(0, _motion.isAnimating ? math.sin(t) * 6.5 : 0),
         transformHitTests: false,
         child: child,
       );
@@ -397,6 +398,7 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
         height: 900,
         child: Stack(
           children: [
+            const Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _ArtworkLines()))),
             Positioned(
               left: 90, top: 84, right: 20,
               child: Column(
@@ -429,68 +431,48 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
               ),
             ),
             Positioned(
-              left: 65, top: 329, width: 890, height: 146,
-              child: _floating(0, const Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    flex: 30,
-                    child: _InventoryGlass(
-                      accent: Color(0xFFC65A60),
-                      warm: true,
-                      child: _InventoryMetric(
-                        label: 'Total Stock', value: '12,860',
-                        badge: '+8.4%', badgeColor: Color(0xFFAC2733),
-                        accent: Color(0xFFFFE6D4),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 19),
-                  Expanded(
-                    flex: 28,
-                    child: _InventoryGlass(
-                      accent: Color(0xFF82BBD3),
-                      child: _InventoryMetric(
-                        label: 'Suppliers', value: '48', truck: true,
-                        badge: 'Active', badgeColor: Color(0xFF3B7895),
-                        accent: Color(0xFFBCE5F7),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 19),
-                  Expanded(
-                    flex: 29,
-                    child: _InventoryGlass(
-                      accent: Color(0xFFB9A58C),
-                      child: _InventoryMetric(
-                        label: 'Low Stock', value: '15',
-                        badge: 'Attention', badgeColor: Color(0xFFAA2633),
-                        accent: Color(0xFFF4DBB1),
-                      ),
-                    ),
-                  ),
-                ],
+              left: 64, top: 321, width: 398, height: 140,
+              child: _floating(0, const _InventoryGlass(
+                accent: Color(0xFFE74C55),
+                warm: true,
+                child: _InventoryMetric(icon: Icons.inventory_2_outlined, stacked: true, label: 'Total Stock', value: '12,860', accent: Color(0xFFFFEBD3), badge: '+8.4%', badgeColor: Color(0xFF176D61)),
               )),
             ),
             Positioned(
-              left: 250, top: 515, width: 705, height: 240,
+              left: 475, top: 294, width: 185, height: 114,
+              child: _floating(1.6, const _InventoryGlass(
+                accent: Color(0xFF69D6FF),
+                child: _InventoryMetric(icon: Icons.local_shipping_outlined, label: 'Suppliers', value: '48', accent: Color(0xFF92E9FF), compact: true),
+              )),
+            ),
+            Positioned(
+              left: 675, top: 337, width: 255, height: 118,
+              child: _floating(3.1, const _InventoryGlass(
+                accent: Color(0xFFE3C8A2),
+                child: _InventoryMetric(icon: Icons.inventory_2_outlined, cube: true, label: 'Low Stock', value: '15', accent: Color(0xFFFFD99D), badge: 'Attention', badgeColor: Color(0xFFC02332), compact: true),
+              )),
+            ),
+            Positioned(
+              left: 375, top: 470, width: 555, height: 185,
               child: RepaintBoundary(child: _InventoryGlass(
-                accent: const Color(0xFF8DBCD1),
+                accent: const Color(0xFFE4C9B6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(children: [
-                      const Expanded(child: Text('Stock Movement', style: TextStyle(color: Color(0xFFFFF4E5), fontSize: 28, fontWeight: FontWeight.w600, height: 1.1))),
+                      const Icon(Icons.bar_chart_rounded, size: 31, color: Color(0xFF8EEBFF)),
+                      const SizedBox(width: 10),
+                      const Expanded(child: Text('Stock Movement', style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w700))),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(color: const Color(0x331D506A), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x667E9BAD))),
                         child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                          Text('Last 30 Days', style: TextStyle(color: Colors.white, fontSize: 18, height: 1.1)),
-                          SizedBox(width: 8), Icon(Icons.keyboard_arrow_down, size: 22, color: Colors.white),
+                          Text('Last 30 Days', style: TextStyle(color: Colors.white, fontSize: 14)),
+                          SizedBox(width: 4), Icon(Icons.keyboard_arrow_down, size: 17, color: Colors.white),
                         ]),
                       ),
                     ]),
-                    const SizedBox(height: 15),
+                    const SizedBox(height: 12),
                     Expanded(
                       child: Row(children: [
                         Expanded(
@@ -503,19 +485,40 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
                             ),
                           ),
                         ),
-                        const SizedBox(width: 24),
+                        const SizedBox(width: 16),
                         const Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text('+18.7%', style: TextStyle(color: Color(0xFFFFF4E5), fontSize: 40, fontWeight: FontWeight.w700, height: 1.1)),
-                            SizedBox(height: 6),
-                            Text('vs. previous period', style: TextStyle(color: Colors.white70, fontSize: 19, height: 1.1)),
+                            Text('+18.7%', style: TextStyle(color: Color(0xFF7CE6FF), fontSize: 29, fontWeight: FontWeight.w800)),
+                            Text('vs. previous period', style: TextStyle(color: Colors.white70, fontSize: 13)),
                           ],
                         ),
                       ]),
                     ),
                   ],
                 ),
+              )),
+            ),
+            Positioned(
+              left: 565, top: 684, width: 360, height: 140,
+              child: _floating(4.5, const _InventoryGlass(
+                accent: Color(0xFFE8CFB3),
+                child: Row(children: [
+                  _ProductParcel(),
+                  SizedBox(width: 17),
+                  Expanded(child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Product A-102', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w700)),
+                      SizedBox(height: 6),
+                      Text('SKU: A102-TR', style: TextStyle(color: Colors.white70, fontSize: 15)),
+                      SizedBox(height: 5),
+                      _ArtworkBadge(label: 'Qty: 240', color: Color(0xFF246785)),
+                    ],
+                  )),
+                  Icon(Icons.check_circle, color: Color(0xFF43C7A8), size: 30),
+                ]),
               )),
             ),
           ],
@@ -541,15 +544,15 @@ class _InventoryGlass extends StatelessWidget {
     final radius = BorderRadius.circular(23);
     final glass = warm
         ? const [
-            Color(0xC8B23C42),
-            Color(0xD74C2028),
-            Color(0xD31C1923),
-            Color(0xB82D1C27),
+            Color(0xB5E76A62),
+            Color(0xD35D2431),
+            Color(0xC91D202D),
+            Color(0xB72E1B2C),
           ]
         : [
             Color.alphaBlend(accent.withValues(alpha: .26), const Color(0x80233B4C)),
-            const Color(0xD0173040),
-            const Color(0xD20B222E),
+            const Color(0xC51A3040),
+            const Color(0xC910202E),
             Color.alphaBlend(accent.withValues(alpha: .13), const Color(0x9B1D2D3C)),
           ];
 
@@ -591,7 +594,7 @@ class _InventoryGlass extends StatelessWidget {
             stops: [0, .22, .80, 1],
           ),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
         child: child,
       ),
     );
@@ -605,72 +608,124 @@ class _ArtworkBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
     decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(18)),
     child: Text(label, style: const TextStyle(
-      color: Colors.white, fontSize: 19, fontWeight: FontWeight.w500, height: 1.1)),
+      color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600, height: 1.1)),
   );
 }
 
 class _InventoryMetric extends StatelessWidget {
-  const _InventoryMetric({
-    required this.label,
-    required this.value,
-    required this.accent,
-    required this.badge,
-    required this.badgeColor,
-    this.truck = false,
-  });
-
+  const _InventoryMetric({required this.icon, required this.label, required this.value,
+    required this.accent, this.badge, this.badgeColor, this.stacked = false,
+    this.cube = false, this.compact = false});
+  final IconData icon;
   final String label;
   final String value;
-  final String badge;
   final Color accent;
-  final Color badgeColor;
-  final bool truck;
+  final String? badge;
+  final Color? badgeColor;
+  final bool stacked;
+  final bool cube;
+  final bool compact;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisAlignment: MainAxisAlignment.center,
+  Widget build(BuildContext context) => Row(
     children: [
-      Row(
-        children: [
-          if (truck)
-            Icon(Icons.local_shipping_outlined, size: 39, color: accent)
-          else
-            _CubeMark(size: 35, color: accent),
-          const SizedBox(width: 13),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(label, style: const TextStyle(
-                color: Color(0xFFFFF4E5), fontSize: 22,
-                fontWeight: FontWeight.w500, height: 1.1,
-              )),
-            ),
+      if (stacked)
+        SizedBox(width: 72, height: 72, child: CustomPaint(painter: _StackedCubes(accent)))
+      else if (cube)
+        _CubeMark(size: 48, color: accent)
+      else
+        Icon(icon, color: accent, size: compact ? 39 : 46),
+      SizedBox(width: compact ? 10 : 15),
+      Expanded(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: TextStyle(color: Colors.white,
+                fontSize: compact ? 18 : 22, height: 1.12, fontWeight: FontWeight.w500)),
+              const SizedBox(height: 6),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(value, style: TextStyle(color: const Color(0xFFFFF4E5),
+                  fontSize: compact ? 32 : 40, height: 1.08, fontWeight: FontWeight.w700)),
+                if (badge != null) ...[
+                  const SizedBox(width: 10),
+                  _ArtworkBadge(label: badge!, color: badgeColor ?? const Color(0xFF176D61)),
+                ],
+              ]),
+            ],
           ),
-        ],
-      ),
-      const SizedBox(height: 9),
-      FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(value, style: const TextStyle(
-              color: Color(0xFFFFF4E5), fontSize: 43,
-              height: 1.08, fontWeight: FontWeight.w700,
-            )),
-            const SizedBox(width: 15),
-            _ArtworkBadge(label: badge, color: badgeColor),
-          ],
         ),
       ),
     ],
   );
+}
+
+class _StackedCubes extends CustomPainter {
+  const _StackedCubes(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 72, size.height / 72);
+    final painter = _CubePainter(color);
+    for (final p in const [Offset(4, 34), Offset(36, 34), Offset(20, 8)]) {
+      canvas.save();
+      canvas.translate(p.dx, p.dy);
+      painter.paint(canvas, const Size(32, 36));
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _StackedCubes oldDelegate) => oldDelegate.color != color;
+}
+
+class _ProductParcel extends StatelessWidget {
+  const _ProductParcel();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 89, height: 95,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0x997A8C9B), Color(0xCC223643)]),
+      border: Border.all(color: const Color(0x667F9AAA)),
+    ),
+    padding: const EdgeInsets.all(11),
+    child: const CustomPaint(painter: _ParcelPainter()),
+  );
+}
+
+class _ParcelPainter extends CustomPainter {
+  const _ParcelPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 70, size.height / 70);
+    final top = Path()..moveTo(3, 18)..lineTo(35, 5)..lineTo(67, 17)..lineTo(35, 32)..close();
+    final left = Path()..moveTo(3, 18)..lineTo(35, 32)..lineTo(35, 65)..lineTo(3, 50)..close();
+    final right = Path()..moveTo(35, 32)..lineTo(67, 17)..lineTo(67, 49)..lineTo(35, 65)..close();
+    canvas.drawOval(const Rect.fromLTWH(5, 51, 62, 15), Paint()..color = const Color(0x66000000)..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 5));
+    canvas.drawPath(top, Paint()..color = const Color(0xFFF5D39A));
+    canvas.drawPath(left, Paint()..shader = const LinearGradient(colors: [Color(0xFFE4AC65), Color(0xFFBA743B)]).createShader(const Rect.fromLTWH(3, 18, 32, 47)));
+    canvas.drawPath(right, Paint()..shader = const LinearGradient(colors: [Color(0xFFBD763B), Color(0xFFE1A254)]).createShader(const Rect.fromLTWH(35, 17, 32, 48)));
+    final tape = Path()..moveTo(17, 12)..lineTo(48, 26)..lineTo(48, 40)..lineTo(56, 36)..lineTo(56, 22)..lineTo(25, 9)..close();
+    canvas.drawPath(tape, Paint()..color = const Color(0xBFFFF0BE));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _ParcelPainter oldDelegate) => false;
 }
 
 class _AnimatedStockLine extends CustomPainter {
@@ -684,11 +739,7 @@ class _AnimatedStockLine extends CustomPainter {
     if (w <= 8 || h <= 8) return;
     for (var i = 1; i < 4; i++) {
       final y = h * i / 4;
-      canvas.drawLine(Offset(0, y), Offset(w, y), Paint()..color = const Color(0x1876BBDB));
-    }
-    for (var i = 1; i < 8; i++) {
-      final x = w * i / 8;
-      canvas.drawLine(Offset(x, 0), Offset(x, h), Paint()..color = const Color(0x1676BBDB));
+      canvas.drawLine(Offset(0, y), Offset(w, y), Paint()..color = const Color(0x2876BBDB));
     }
     final curve = Path()
       ..moveTo(3, h * .92)
@@ -716,4 +767,24 @@ class _AnimatedStockLine extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _AnimatedStockLine oldDelegate) => oldDelegate.motion != motion;
+}
+
+class _ArtworkLines extends CustomPainter {
+  const _ArtworkLines();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = const Color(0xA8EAC994)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3;
+    final curve = Path()
+      ..moveTo(-15, 610)
+      ..cubicTo(100, 480, 155, 560, 240, 405)
+      ..cubicTo(318, 260, 440, 245, 555, 305);
+    canvas.drawPath(curve, line);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArtworkLines oldDelegate) => false;
 }
