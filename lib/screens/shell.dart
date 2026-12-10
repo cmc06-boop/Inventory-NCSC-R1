@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../format.dart';
 import '../state/inventory_controller.dart';
 import '../theme/app_theme.dart';
 import 'account_page.dart';
@@ -84,10 +83,6 @@ class _InventoryShellState extends State<InventoryShell> {
                   child: Row(
                     children: [
                       const Spacer(),
-                      const Icon(Icons.calendar_today_outlined, size: 16, color: muted),
-                      const SizedBox(width: 8),
-                      Text(formatDate(todayIso()), style: const TextStyle(color: ink, fontWeight: FontWeight.w600)),
-                      const SizedBox(width: 18),
                       _HeaderAction(
                         controller: controller,
                         page: AppPage.settings,
