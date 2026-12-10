@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -374,21 +373,6 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
     super.dispose();
   }
 
-  // Keep all cards front-facing. Only their vertical position changes.
-  // Cache the card artwork separately so each tick only moves its layer.
-  Widget _floating(double phase, Widget child) => AnimatedBuilder(
-    animation: _motion,
-    child: RepaintBoundary(child: child),
-    builder: (context, child) {
-      final t = _motion.value * math.pi * 2 + phase;
-      return Transform.translate(
-        offset: Offset(0, _motion.isAnimating ? math.sin(t) * 6.5 : 0),
-        transformHitTests: false,
-        child: child,
-      );
-    },
-  );
-
   @override
   Widget build(BuildContext context) {
     return FittedBox(
@@ -431,29 +415,29 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
               ),
             ),
             Positioned(
-              left: 64, top: 321, width: 398, height: 140,
-              child: _floating(0, const _InventoryGlass(
+              left: 64, top: 321, width: 398, height: 118,
+              child: const RepaintBoundary(child: _InventoryGlass(
                 accent: Color(0xFFE74C55),
                 warm: true,
                 child: _InventoryMetric(icon: Icons.inventory_2_outlined, stacked: true, label: 'Total Stock', value: '12,860', accent: Color(0xFFFFEBD3), badge: '+8.4%', badgeColor: Color(0xFF176D61)),
               )),
             ),
             Positioned(
-              left: 475, top: 294, width: 185, height: 114,
-              child: _floating(1.6, const _InventoryGlass(
+              left: 475, top: 321, width: 185, height: 118,
+              child: const RepaintBoundary(child: _InventoryGlass(
                 accent: Color(0xFF69D6FF),
                 child: _InventoryMetric(icon: Icons.local_shipping_outlined, label: 'Suppliers', value: '48', accent: Color(0xFF92E9FF), compact: true),
               )),
             ),
             Positioned(
-              left: 675, top: 337, width: 255, height: 118,
-              child: _floating(3.1, const _InventoryGlass(
+              left: 675, top: 321, width: 255, height: 118,
+              child: const RepaintBoundary(child: _InventoryGlass(
                 accent: Color(0xFFE3C8A2),
                 child: _InventoryMetric(icon: Icons.inventory_2_outlined, cube: true, label: 'Low Stock', value: '15', accent: Color(0xFFFFD99D), badge: 'Attention', badgeColor: Color(0xFFC02332), compact: true),
               )),
             ),
             Positioned(
-              left: 375, top: 470, width: 555, height: 185,
+              left: 405, top: 452, width: 555, height: 185,
               child: RepaintBoundary(child: _InventoryGlass(
                 accent: const Color(0xFFE4C9B6),
                 child: Column(
@@ -497,28 +481,6 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
                     ),
                   ],
                 ),
-              )),
-            ),
-            Positioned(
-              left: 565, top: 684, width: 360, height: 140,
-              child: _floating(4.5, const _InventoryGlass(
-                accent: Color(0xFFE8CFB3),
-                child: Row(children: [
-                  _ProductParcel(),
-                  SizedBox(width: 17),
-                  Expanded(child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Product A-102', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w700)),
-                      SizedBox(height: 6),
-                      Text('SKU: A102-TR', style: TextStyle(color: Colors.white70, fontSize: 15)),
-                      SizedBox(height: 5),
-                      _ArtworkBadge(label: 'Qty: 240', color: Color(0xFF246785)),
-                    ],
-                  )),
-                  Icon(Icons.check_circle, color: Color(0xFF43C7A8), size: 30),
-                ]),
               )),
             ),
           ],
@@ -686,46 +648,6 @@ class _StackedCubes extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _StackedCubes oldDelegate) => oldDelegate.color != color;
-}
-
-class _ProductParcel extends StatelessWidget {
-  const _ProductParcel();
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 89, height: 95,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(16),
-      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-        colors: [Color(0x997A8C9B), Color(0xCC223643)]),
-      border: Border.all(color: const Color(0x667F9AAA)),
-    ),
-    padding: const EdgeInsets.all(11),
-    child: const CustomPaint(painter: _ParcelPainter()),
-  );
-}
-
-class _ParcelPainter extends CustomPainter {
-  const _ParcelPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 70, size.height / 70);
-    final top = Path()..moveTo(3, 18)..lineTo(35, 5)..lineTo(67, 17)..lineTo(35, 32)..close();
-    final left = Path()..moveTo(3, 18)..lineTo(35, 32)..lineTo(35, 65)..lineTo(3, 50)..close();
-    final right = Path()..moveTo(35, 32)..lineTo(67, 17)..lineTo(67, 49)..lineTo(35, 65)..close();
-    canvas.drawOval(const Rect.fromLTWH(5, 51, 62, 15), Paint()..color = const Color(0x66000000)..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 5));
-    canvas.drawPath(top, Paint()..color = const Color(0xFFF5D39A));
-    canvas.drawPath(left, Paint()..shader = const LinearGradient(colors: [Color(0xFFE4AC65), Color(0xFFBA743B)]).createShader(const Rect.fromLTWH(3, 18, 32, 47)));
-    canvas.drawPath(right, Paint()..shader = const LinearGradient(colors: [Color(0xFFBD763B), Color(0xFFE1A254)]).createShader(const Rect.fromLTWH(35, 17, 32, 48)));
-    final tape = Path()..moveTo(17, 12)..lineTo(48, 26)..lineTo(48, 40)..lineTo(56, 36)..lineTo(56, 22)..lineTo(25, 9)..close();
-    canvas.drawPath(tape, Paint()..color = const Color(0xBFFFF0BE));
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _ParcelPainter oldDelegate) => false;
 }
 
 class _AnimatedStockLine extends CustomPainter {
