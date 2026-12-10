@@ -167,10 +167,15 @@ class _Sidebar extends StatelessWidget {
                 _NavButton(controller: controller, page: AppPage.issuances, icon: Icons.outbox_outlined, label: 'Issuances'),
                 _NavButton(controller: controller, page: AppPage.offices, icon: Icons.account_balance_outlined, label: 'Office Reference'),
                 _NavButton(controller: controller, page: AppPage.reports, icon: Icons.description_outlined, label: 'Reports'),
-                _NavButton(controller: controller, page: AppPage.backup, icon: Icons.backup_outlined, label: 'Backup & Restore'),
               ],
             ),
           ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 18),
+            child: Divider(height: 1, thickness: 1, color: Color(0x40FFFFFF)),
+          ),
+          const SizedBox(height: 10),
+          _NavButton(controller: controller, page: AppPage.backup, icon: Icons.backup_outlined, label: 'Backup & Restore'),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
             child: Center(child: _LogoutButton(controller: controller)),
