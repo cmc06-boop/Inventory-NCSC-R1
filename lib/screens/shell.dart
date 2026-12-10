@@ -80,13 +80,27 @@ class _InventoryShellState extends State<InventoryShell> {
                 Container(
                   height: 64,
                   padding: const EdgeInsets.symmetric(horizontal: 28),
-                  decoration: const BoxDecoration(color: cream, border: Border(bottom: BorderSide(color: line))),
+                  color: cream,
                   child: Row(
                     children: [
                       const Spacer(),
                       const Icon(Icons.calendar_today_outlined, size: 16, color: muted),
                       const SizedBox(width: 8),
                       Text(formatDate(todayIso()), style: const TextStyle(color: ink, fontWeight: FontWeight.w600)),
+                      const SizedBox(width: 18),
+                      _HeaderAction(
+                        controller: controller,
+                        page: AppPage.settings,
+                        tooltip: 'Settings',
+                        icon: Icons.settings_outlined,
+                      ),
+                      const SizedBox(width: 8),
+                      _HeaderAction(
+                        controller: controller,
+                        page: AppPage.account,
+                        tooltip: 'My Account: ${state.account.name}',
+                        icon: Icons.person_outline,
+                      ),
                     ],
                   ),
                 ),
@@ -118,9 +132,8 @@ class _Sidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final account = controller.state!.account.name;
     return Container(
-      width: 272,
+      width: 244,
       decoration: const BoxDecoration(color: navy),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,14 +170,9 @@ class _Sidebar extends StatelessWidget {
                 _NavButton(controller: controller, page: AppPage.issuances, icon: Icons.outbox_outlined, label: 'Issuances'),
                 _NavButton(controller: controller, page: AppPage.offices, icon: Icons.account_balance_outlined, label: 'Office Reference'),
                 _NavButton(controller: controller, page: AppPage.reports, icon: Icons.description_outlined, label: 'Reports'),
-                _NavButton(controller: controller, page: AppPage.settings, icon: Icons.settings_outlined, label: 'Settings'),
                 _NavButton(controller: controller, page: AppPage.backup, icon: Icons.backup_outlined, label: 'Backup & Restore'),
               ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-            child: _AccountButton(controller: controller, name: account),
           ),
         ],
       ),
@@ -207,40 +215,31 @@ class _NavButton extends StatelessWidget {
   }
 }
 
-class _AccountButton extends StatelessWidget {
-  const _AccountButton({required this.controller, required this.name});
+class _HeaderAction extends StatelessWidget {
+  const _HeaderAction({
+    required this.controller,
+    required this.page,
+    required this.tooltip,
+    required this.icon,
+  });
 
   final InventoryController controller;
-  final String name;
+  final AppPage page;
+  final String tooltip;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
-    final selected = controller.page == AppPage.account;
-    return Material(
-      color: selected ? tide : const Color(0xFF0A3D56),
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => controller.go(AppPage.account),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              CircleAvatar(radius: 16, backgroundColor: selected ? navy : tide, child: Icon(Icons.person, size: 16, color: selected ? cream : navy)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('My Account', style: TextStyle(fontSize: 12, color: selected ? navy : tide)),
-                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, color: selected ? navy : cream)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+    final selected = controller.page == page;
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: () => controller.go(page),
+      style: IconButton.styleFrom(
+        backgroundColor: selected ? tide : Colors.transparent,
+        foregroundColor: navy,
+        minimumSize: const Size(40, 40),
       ),
+      icon: Icon(icon, size: 22),
     );
   }
 }
