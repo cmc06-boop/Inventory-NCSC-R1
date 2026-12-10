@@ -66,7 +66,7 @@ class _LoginPageState extends State<LoginPage> {
           final reservedPanelWidth =
               (constraints.maxWidth * .33).clamp(365.0, 530.0).toDouble();
           final panelWidth = wide
-              ? (reservedPanelWidth - 40).clamp(325.0, 490.0).toDouble()
+              ? (reservedPanelWidth - 60).clamp(305.0, 470.0).toDouble()
               : (constraints.maxWidth - 40).clamp(0.0, 490.0).toDouble();
           return Stack(
             fit: StackFit.expand,
@@ -96,7 +96,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Align(
                   alignment: wide ? Alignment.centerRight : Alignment.center,
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(20, 24, wide ? 42 : 20, 24),
+                    padding: EdgeInsets.fromLTRB(20, 24, wide ? 72 : 20, 24),
                     child: SizedBox(
                       width: panelWidth,
                       child: _form(wide ? constraints.maxHeight * (widget.setup ? .66 : .54) : 0),
