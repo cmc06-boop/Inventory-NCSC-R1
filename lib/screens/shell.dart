@@ -157,7 +157,6 @@ class _Sidebar extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('NCSC REGION I', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.3, color: cream)),
-                      Text('Supply Inventory', style: TextStyle(color: tide, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -178,11 +177,6 @@ class _Sidebar extends StatelessWidget {
                 const _NavLabel('Management'),
                 _NavButton(controller: controller, page: AppPage.settings, icon: Icons.settings_outlined, label: 'Settings'),
                 _NavButton(controller: controller, page: AppPage.backup, icon: Icons.backup_outlined, label: 'Backup & Restore'),
-                const SizedBox(height: 18),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Text('National Commission\nof Senior Citizens', style: TextStyle(color: tide, fontSize: 12, height: 1.35)),
-                ),
               ],
             ),
           ),
