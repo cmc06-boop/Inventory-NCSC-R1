@@ -86,8 +86,8 @@ class _LoginPageState extends State<LoginPage> {
                   top: 0,
                   bottom: 0,
                   width: constraints.maxWidth - panelWidth - 64,
-                  child: const IgnorePointer(
-                    child: ExcludeSemantics(child: _AnimatedInventoryArtwork()),
+                  child: const ExcludeSemantics(
+                    child: _AnimatedInventoryArtwork(),
                   ),
                 ),
               SafeArea(
@@ -417,22 +417,28 @@ class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
             ),
             Positioned(
               left: 64, top: 321, width: 296, height: 118,
-              child: const RepaintBoundary(child: _InventoryGlass(
+              child: const _HoverMetricCard(
+                accent: Color(0xFFE74C55),
+                child: _InventoryGlass(
                 accent: Color(0xFFE74C55),
                 warm: true,
-                child: _InventoryMetric(icon: Icons.inventory_2_outlined, cube: true, label: 'Total Stock', value: '12,860', accent: Color(0xFFFFEBD3), badge: '+8.4%', badgeColor: Color(0xFFAC2634)),
+                child: _InventoryMetric(icon: Icons.inventory_2_outlined, stacked: true, label: 'Total Stock', value: '12,860', accent: Color(0xFFFFEBD3), badge: '+8.4%', badgeColor: Color(0xFFAC2634)),
               )),
             ),
             Positioned(
               left: 374, top: 321, width: 282, height: 118,
-              child: const RepaintBoundary(child: _InventoryGlass(
+              child: const _HoverMetricCard(
+                accent: Color(0xFF69D6FF),
+                child: _InventoryGlass(
                 accent: Color(0xFF69D6FF),
                 child: _InventoryMetric(icon: Icons.local_shipping_outlined, label: 'Suppliers', value: '48', accent: Color(0xFFB5E5F8), badge: 'Active', badgeColor: Color(0xFF3F7997)),
               )),
             ),
             Positioned(
               left: 670, top: 321, width: 290, height: 118,
-              child: const RepaintBoundary(child: _InventoryGlass(
+              child: const _HoverMetricCard(
+                accent: Color(0xFFE3C8A2),
+                child: _InventoryGlass(
                 accent: Color(0xFFE3C8A2),
                 child: _InventoryMetric(icon: Icons.inventory_2_outlined, cube: true, label: 'Low Stock', value: '15', accent: Color(0xFFFFD99D), badge: 'Attention', badgeColor: Color(0xFFC02332)),
               )),
@@ -594,6 +600,67 @@ class _ArtworkBadge extends StatelessWidget {
   );
 }
 
+class _HoverMetricCard extends StatefulWidget {
+  const _HoverMetricCard({required this.accent, required this.child});
+
+  final Color accent;
+  final Widget child;
+
+  @override
+  State<_HoverMetricCard> createState() => _HoverMetricCardState();
+}
+
+class _HoverMetricCardState extends State<_HoverMetricCard> {
+  bool _hovered = false;
+
+  void _setHover(bool value) {
+    if (_hovered != value) setState(() => _hovered = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
+    return MouseRegion(
+      onEnter: (_) => _setHover(true),
+      onExit: (_) => _setHover(false),
+      child: AnimatedScale(
+        scale: _hovered ? 1.035 : 1.0,
+        duration: duration,
+        curve: Curves.easeOutCubic,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(child: widget.child),
+            IgnorePointer(
+              child: AnimatedContainer(
+                duration: duration,
+                curve: Curves.easeOutCubic,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(23),
+                  border: Border.all(
+                    color: widget.accent.withValues(alpha: _hovered ? 1 : 0),
+                    width: 1.8,
+                  ),
+                  color: widget.accent.withValues(alpha: _hovered ? .07 : 0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: widget.accent.withValues(alpha: _hovered ? .34 : 0),
+                      blurRadius: 14,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _InventoryMetric extends StatelessWidget {
   const _InventoryMetric({
     required this.icon,
@@ -603,6 +670,7 @@ class _InventoryMetric extends StatelessWidget {
     required this.badge,
     required this.badgeColor,
     this.cube = false,
+    this.stacked = false,
   });
 
   final IconData icon;
@@ -612,47 +680,81 @@ class _InventoryMetric extends StatelessWidget {
   final String badge;
   final Color badgeColor;
   final bool cube;
+  final bool stacked;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisAlignment: MainAxisAlignment.center,
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.center,
     children: [
-      Row(children: [
-        if (cube)
-          _CubeMark(size: 31, color: accent)
-        else
-          Icon(icon, size: 31, color: accent),
-        const SizedBox(width: 11),
-        Expanded(
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 20,
-              height: 1.1, fontWeight: FontWeight.w500)),
-        ),
-      ]),
-      const SizedBox(height: 8),
-      LayoutBuilder(
-        builder: (context, constraints) => FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minWidth: constraints.maxWidth),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(value, style: const TextStyle(
-                  color: Color(0xFFFFF4E5), fontSize: 36,
-                  height: 1.05, fontWeight: FontWeight.w700)),
-                const SizedBox(width: 10),
-                _ArtworkBadge(label: badge, color: badgeColor),
-              ],
+      if (stacked)
+        SizedBox.square(
+          dimension: 46,
+          child: CustomPaint(painter: _StackedCubes(accent)),
+        )
+      else if (cube)
+        _CubeMark(size: 46, color: accent)
+      else
+        Icon(icon, size: 46, color: accent),
+      const SizedBox(width: 11),
+      Expanded(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white, fontSize: 20,
+                height: 1.1, fontWeight: FontWeight.w500,
+              )),
+            const SizedBox(height: 7),
+            LayoutBuilder(
+              builder: (context, constraints) => FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(value, style: const TextStyle(
+                        color: Color(0xFFFFF4E5), fontSize: 34,
+                        height: 1.05, fontWeight: FontWeight.w700,
+                      )),
+                      const SizedBox(width: 8),
+                      _ArtworkBadge(label: badge, color: badgeColor),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     ],
   );
+}
+
+class _StackedCubes extends CustomPainter {
+  const _StackedCubes(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 72, size.height / 72);
+    final painter = _CubePainter(color);
+    for (final origin in const [Offset(2, 34), Offset(36, 34), Offset(19, 4)]) {
+      canvas.save();
+      canvas.translate(origin.dx, origin.dy);
+      painter.paint(canvas, const Size(34, 34));
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _StackedCubes oldDelegate) => oldDelegate.color != color;
 }
 
 class _AnimatedStockLine extends CustomPainter {
