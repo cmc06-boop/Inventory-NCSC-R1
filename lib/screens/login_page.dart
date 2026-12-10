@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../state/inventory_controller.dart';
@@ -75,6 +77,16 @@ class _LoginPageState extends State<LoginPage> {
                 errorBuilder: (context, error, stackTrace) =>
                     const ColoredBox(color: Color(0xFF061C2B)),
               ),
+              if (wide)
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: constraints.maxWidth - panelWidth - 64,
+                  child: const IgnorePointer(
+                    child: ExcludeSemantics(child: _AnimatedInventoryArtwork()),
+                  ),
+                ),
               SafeArea(
                 child: Align(
                   alignment: wide ? Alignment.centerRight : Alignment.center,
@@ -309,4 +321,277 @@ class _CubePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CubePainter oldDelegate) => color != oldDelegate.color;
+}
+
+class _AnimatedInventoryArtwork extends StatefulWidget {
+  const _AnimatedInventoryArtwork();
+
+  @override
+  State<_AnimatedInventoryArtwork> createState() => _AnimatedInventoryArtworkState();
+}
+
+class _AnimatedInventoryArtworkState extends State<_AnimatedInventoryArtwork>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _motion;
+
+  @override
+  void initState() {
+    super.initState();
+    _motion = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 7),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _motion.stop();
+      _motion.value = 0;
+    } else if (!_motion.isAnimating) {
+      _motion.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  Widget _floating(double phase, Widget child) => AnimatedBuilder(
+    animation: _motion,
+    child: child,
+    builder: (context, child) => Transform.translate(
+      offset: Offset(0, math.sin(_motion.value * math.pi * 2 + phase) * 5),
+      child: child,
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.contain,
+      child: SizedBox(
+        width: 1000,
+        height: 900,
+        child: Stack(
+          children: [
+            Positioned(
+              left: 105, top: 84, right: 20,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _CubeMark(size: 56, color: Color(0xFFFFEBD3)),
+                  const SizedBox(height: 8),
+                  const Text.rich(
+                    TextSpan(text: 'Inventory ', children: [
+                      TextSpan(text: 'System', style: TextStyle(color: Color(0xFFFF243A))),
+                    ]),
+                    style: TextStyle(
+                      fontSize: 57, fontWeight: FontWeight.w800,
+                      color: Color(0xFFFFF1DE), height: 1.05,
+                      shadows: [Shadow(color: Colors.black54, blurRadius: 12)],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text('Manage stock and movement in one place.',
+                    style: TextStyle(color: Color(0xFFF5EDE5), fontSize: 22, fontStyle: FontStyle.italic,
+                      shadows: [Shadow(color: Colors.black87, blurRadius: 8)])),
+                  const SizedBox(height: 20),
+                  Container(width: 91, height: 5, decoration: BoxDecoration(
+                    color: const Color(0xFFF91B36), borderRadius: BorderRadius.circular(5))),
+                  const SizedBox(height: 9),
+                  const Text('ILLUSTRATIVE PREVIEW  •  SAMPLE VALUES',
+                    style: TextStyle(color: Color(0xFFE2D7C9), fontSize: 11, letterSpacing: 1.3,
+                      fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+            Positioned(
+              left: 68, top: 326, width: 382, height: 135,
+              child: _floating(0, const _InventoryGlass(
+                accent: Color(0xFFF45159),
+                child: _InventoryMetric(icon: Icons.inventory_2_outlined, label: 'Total Stock', value: '12,860', accent: Color(0xFFFFEBD3)),
+              )),
+            ),
+            Positioned(
+              left: 430, top: 301, width: 192, height: 110,
+              child: _floating(1.6, const _InventoryGlass(
+                accent: Color(0xFF69D6FF),
+                child: _InventoryMetric(icon: Icons.local_shipping_outlined, label: 'Suppliers', value: '48', accent: Color(0xFF92E9FF)),
+              )),
+            ),
+            Positioned(
+              left: 638, top: 338, width: 235, height: 113,
+              child: _floating(3.1, const _InventoryGlass(
+                accent: Color(0xFFE3C8A2),
+                child: _InventoryMetric(icon: Icons.warning_amber_rounded, label: 'Low Stock', value: '15', accent: Color(0xFFFFD99D)),
+              )),
+            ),
+            Positioned(
+              left: 370, top: 472, width: 512, height: 175,
+              child: _floating(2.1, _InventoryGlass(
+                accent: const Color(0xFF75D9F4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(children: [
+                      Icon(Icons.bar_chart_rounded, size: 31, color: Color(0xFF8EEBFF)),
+                      SizedBox(width: 10),
+                      Expanded(child: Text('Stock Movement', style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w700))),
+                      Text('Last 30 Days', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                    ]),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: Row(children: [
+                        Expanded(
+                          child: RepaintBoundary(
+                            child: CustomPaint(
+                              painter: _AnimatedStockLine(_motion),
+                              size: Size.infinite,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        const Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('+18.7%', style: TextStyle(color: Color(0xFF7CE6FF), fontSize: 29, fontWeight: FontWeight.w800)),
+                            Text('Sample trend', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                          ],
+                        ),
+                      ]),
+                    ),
+                  ],
+                ),
+              )),
+            ),
+            Positioned(
+              left: 550, top: 674, width: 330, height: 135,
+              child: _floating(4.5, const _InventoryGlass(
+                accent: Color(0xFFE8CFB3),
+                child: Row(children: [
+                  _CubeMark(size: 64, color: Color(0xFFFFD39A)),
+                  SizedBox(width: 17),
+                  Expanded(child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Product A-102', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w700)),
+                      SizedBox(height: 6),
+                      Text('SKU: A102-TR', style: TextStyle(color: Colors.white70, fontSize: 15)),
+                      SizedBox(height: 5),
+                      Text('Qty: 240', style: TextStyle(color: Color(0xFF89E1FF), fontSize: 17, fontWeight: FontWeight.w700)),
+                    ],
+                  )),
+                  Icon(Icons.check_circle, color: Color(0xFF43C7A8), size: 28),
+                ]),
+              )),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InventoryGlass extends StatelessWidget {
+  const _InventoryGlass({required this.accent, required this.child});
+  final Color accent;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: accent.withValues(alpha: .85), width: 1.3),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          accent.withValues(alpha: .29),
+          const Color(0xE6162B3A),
+          const Color(0xC90A1928),
+          accent.withValues(alpha: .20),
+        ],
+        stops: const [0, .30, .75, 1],
+      ),
+      boxShadow: [
+        BoxShadow(color: accent.withValues(alpha: .20), blurRadius: 22),
+        const BoxShadow(color: Color(0x66000000), blurRadius: 16, offset: Offset(0, 9)),
+      ],
+    ),
+    child: child,
+  );
+}
+
+class _InventoryMetric extends StatelessWidget {
+  const _InventoryMetric({required this.icon, required this.label, required this.value, required this.accent});
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(icon, color: accent, size: 40),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+              child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w500))),
+            const SizedBox(height: 4),
+            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+              child: Text(value, style: const TextStyle(color: Color(0xFFFFF4E5), fontSize: 35, fontWeight: FontWeight.w800))),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _AnimatedStockLine extends CustomPainter {
+  _AnimatedStockLine(this.motion) : super(repaint: motion);
+  final Animation<double> motion;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    if (w <= 8 || h <= 8) return;
+    for (var i = 1; i < 4; i++) {
+      final y = h * i / 4;
+      canvas.drawLine(Offset(0, y), Offset(w, y), Paint()..color = const Color(0x2876BBDB));
+    }
+    final curve = Path()
+      ..moveTo(3, h * .92)
+      ..cubicTo(w * .14, h * .83, w * .15, h * .46, w * .30, h * .61)
+      ..cubicTo(w * .48, h * .87, w * .47, h * .19, w * .65, h * .39)
+      ..cubicTo(w * .79, h * .57, w * .84, h * .12, w - 5, h * .08);
+    final fill = Path.from(curve)..lineTo(w - 5, h)..lineTo(3, h)..close();
+    canvas.drawPath(fill, Paint()..shader = const LinearGradient(
+      begin: Alignment.topCenter, end: Alignment.bottomCenter,
+      colors: [Color(0xB53CCCFB), Color(0x003CCCFB)],
+    ).createShader(Offset.zero & size));
+    canvas.drawPath(curve, Paint()..color = const Color(0xFF8BE7FF)
+      ..style = PaintingStyle.stroke..strokeWidth = 2.4);
+    final metric = curve.computeMetrics().first;
+    final t = (1 - math.cos(motion.value * math.pi * 2)) / 2;
+    final tangent = metric.getTangentForOffset(metric.length * t);
+    if (tangent != null) {
+      final point = tangent.position;
+      canvas.drawCircle(point, 9, Paint()..color = const Color(0x5554DFFF));
+      canvas.drawCircle(point, 4, Paint()..color = const Color(0xFFCDF8FF));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AnimatedStockLine oldDelegate) => oldDelegate.motion != motion;
 }
