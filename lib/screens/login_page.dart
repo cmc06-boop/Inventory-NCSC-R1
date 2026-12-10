@@ -121,13 +121,13 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                     if (error != null) ...[
                       const SizedBox(height: 12),
-                      Text(error!, style: const TextStyle(color: Color(0xFFB42318))),
+                      Text(error!, style: const TextStyle(color: signal)),
                     ],
                     if (widget.controller.message != null) ...[
                       const SizedBox(height: 12),
                       Text(
                         widget.controller.message!,
-                        style: TextStyle(color: widget.controller.messageIsError ? const Color(0xFFB42318) : const Color(0xFF1B4F8A)),
+                        style: TextStyle(color: widget.controller.messageIsError ? signal : navy),
                       ),
                     ],
                     const SizedBox(height: 18),

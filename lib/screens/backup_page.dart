@@ -46,7 +46,7 @@ class _BackupPageState extends State<BackupPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.backup_outlined, color: Color(0xFF1B4F8A)),
+                    const Icon(Icons.backup_outlined, color: navy),
                     const SizedBox(height: 8),
                     const Text('Create backup', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
                     const SizedBox(height: 6),
@@ -65,7 +65,7 @@ class _BackupPageState extends State<BackupPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.restore_outlined, color: Color(0xFF1B4F8A)),
+                    const Icon(Icons.restore_outlined, color: navy),
                     const SizedBox(height: 8),
                     const Text('Restore backup', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
                     const SizedBox(height: 6),
@@ -78,7 +78,7 @@ class _BackupPageState extends State<BackupPage> {
                       const SizedBox(height: 8),
                       const Text(
                         'Restoring replaces the current records, including the administrator account. You will sign in again with the account saved in the backup.',
-                        style: TextStyle(color: Color(0xFFB42318)),
+                        style: TextStyle(color: signal),
                       ),
                       const SizedBox(height: 10),
                       TextField(
@@ -93,7 +93,7 @@ class _BackupPageState extends State<BackupPage> {
                       const SizedBox(height: 10),
                       FilledButton(
                         onPressed: busy || password.text.isEmpty ? null : _restore,
-                        style: FilledButton.styleFrom(backgroundColor: const Color(0xFFB42318)),
+                        style: FilledButton.styleFrom(backgroundColor: signal),
                         child: const Text('Confirm restore'),
                       ),
                     ],

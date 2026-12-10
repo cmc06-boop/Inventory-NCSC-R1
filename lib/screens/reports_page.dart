@@ -276,7 +276,7 @@ class _ReportsPageState extends State<ReportsPage> {
     return DataRow(
       onSelectChanged: (_) => openRpci(context, widget.controller, row),
       cells: [
-        DataCell(Text(row['title'] as String, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1B4F8A)))),
+        DataCell(Text(row['title'] as String, style: const TextStyle(fontWeight: FontWeight.w700, color: tide))),
         DataCell(Text(formatDate(row['asOf'] as String))),
         DataCell(Text('${row['itemCount']}')),
         DataCell(Text(row['inProgress'] == true ? 'In progress' : 'Closed')),
@@ -288,7 +288,7 @@ class _ReportsPageState extends State<ReportsPage> {
     return DataRow(
       onSelectChanged: (_) => openStockCard(context, widget.controller, row['id'] as String),
       cells: [
-        DataCell(Text(row['reference'] as String, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1B4F8A)))),
+        DataCell(Text(row['reference'] as String, style: const TextStyle(fontWeight: FontWeight.w700, color: tide))),
         DataCell(Text(row['office'] as String)),
         DataCell(Text('${row['items']}')),
         DataCell(Text((row['last'] as String).isEmpty ? 'Not issued yet' : formatDate(row['last'] as String))),

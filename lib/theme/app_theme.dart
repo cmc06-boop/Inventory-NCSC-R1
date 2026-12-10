@@ -1,13 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-const Color pageBackground = Color(0xFFF3F6FB);
-const Color ink = Color(0xFF12263F);
-const Color muted = Color(0xFF667085);
-const Color line = Color(0xFFE4EAF3);
+const Color navy = Color(0xFF003049);
+const Color tide = Color(0xFF669BBC);
+const Color cream = Color(0xFFFDF0D5);
+const Color signal = Color(0xFFC1121F);
+const Color deepRed = Color(0xFF780000);
+const Color wash = Color(0xFFE7F1F6);
+
+const Color pageBackground = cream;
+const Color ink = navy;
+const Color muted = Color(0xFF5C7384);
+const Color line = Color(0xFFE6D8C4);
 const Color cardColor = Colors.white;
 
 ThemeData buildAppTheme() {
-  final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF1B4F8A));
+  final scheme = ColorScheme.fromSeed(seedColor: navy, primary: navy, secondary: tide, error: signal, surface: Colors.white);
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
@@ -25,14 +32,14 @@ ThemeData buildAppTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: const Color(0xFFF8FAFC),
+      fillColor: Colors.white,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: line)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: line)),
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFF1B4F8A),
+        backgroundColor: navy,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -55,7 +62,7 @@ Color statusColor(String status) {
   switch (status) {
     case 'Out of stock':
     case 'Voided':
-      return const Color(0xFFB42318);
+      return deepRed;
     case 'Low stock':
     case 'Partially issued':
       return const Color(0xFFB54708);
@@ -65,7 +72,7 @@ Color statusColor(String status) {
     case 'Active':
       return const Color(0xFF067647);
     case 'Pending':
-      return const Color(0xFF175CD3);
+      return tide;
     default:
       return const Color(0xFF475467);
   }

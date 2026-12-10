@@ -96,7 +96,7 @@ class _PurchasesPageState extends State<PurchasesPage> {
                       DataRow(
                         onSelectChanged: (_) => showPurchaseDetail(context, widget.controller, row.id),
                         cells: [
-                          DataCell(Text(row.reference, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1B4F8A)))),
+                          DataCell(Text(row.reference, style: const TextStyle(fontWeight: FontWeight.w700, color: tide))),
                           DataCell(Text(formatDate(row.date))),
                           DataCell(Text(row.supplier)),
                           DataCell(Text('${row.lines.length}')),
@@ -287,7 +287,7 @@ class _PurchaseFormState extends State<_PurchaseForm> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: wash,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: line),
               ),

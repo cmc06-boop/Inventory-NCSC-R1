@@ -136,7 +136,7 @@ class FilterMenu<T> extends StatelessWidget {
       height: 48,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
+          color: wash,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: line),
         ),
@@ -172,7 +172,7 @@ class DateFieldButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFF8FAFC),
+      color: wash,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: line)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -302,7 +302,7 @@ Widget dataTable(BuildContext context, {required List<DataColumn> columns, requi
             columns: columns,
             rows: rows,
             showCheckboxColumn: false,
-            headingRowColor: const WidgetStatePropertyAll(Color(0xFFF8FAFC)),
+            headingRowColor: const WidgetStatePropertyAll(wash),
             columnSpacing: 24,
             horizontalMargin: 16,
           ),

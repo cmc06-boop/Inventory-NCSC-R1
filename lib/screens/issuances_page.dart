@@ -112,7 +112,7 @@ class _IssuancesPageState extends State<IssuancesPage> {
                       DataRow(
                         onSelectChanged: (_) => showRequestDetail(context, widget.controller, request.id),
                         cells: [
-                          DataCell(Text(request.reference, style: const TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1B4F8A)))),
+                          DataCell(Text(request.reference, style: const TextStyle(fontWeight: FontWeight.w700, color: tide))),
                           DataCell(Text(formatDate(request.date))),
                           DataCell(Text(InventoryEngine.officeName(state, request.officeId))),
                           DataCell(Text('${request.lines.length}')),
@@ -312,7 +312,7 @@ class _RequestFormState extends State<_RequestForm> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: wash,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: line),
               ),
@@ -488,7 +488,7 @@ class _ReleaseFormState extends State<_ReleaseForm> {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: wash,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: line),
               ),

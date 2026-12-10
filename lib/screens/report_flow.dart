@@ -173,7 +173,7 @@ class _RpciFlowState extends State<_RpciFlow> {
             ),
           ] else
             _bookTable(),
-          if (error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error, style: const TextStyle(color: Color(0xFFB42318)))),
+          if (error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error, style: const TextStyle(color: signal))),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -283,7 +283,7 @@ class _StockFlowState extends State<_StockFlow> {
           ),
           const SizedBox(height: 12),
           if (report == null)
-            Text(error, style: const TextStyle(color: Color(0xFFB42318)))
+            Text(error, style: const TextStyle(color: signal))
           else
             for (final section in (report['sections'] as List).map((row) => Map<String, dynamic>.from(row as Map))) ...[
               Text('${section['description']}', style: const TextStyle(fontWeight: FontWeight.w800, color: ink)),

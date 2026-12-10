@@ -49,7 +49,7 @@ class _InventoryShellState extends State<InventoryShell> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(text),
-        backgroundColor: widget.controller.messageIsError ? const Color(0xFF912018) : const Color(0xFF1B4F8A),
+        backgroundColor: widget.controller.messageIsError ? deepRed : navy,
       ),
     );
   }
@@ -80,7 +80,7 @@ class _InventoryShellState extends State<InventoryShell> {
                 Container(
                   height: 64,
                   padding: const EdgeInsets.symmetric(horizontal: 28),
-                  decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: line))),
+                  decoration: const BoxDecoration(color: cream, border: Border(bottom: BorderSide(color: line))),
                   child: Row(
                     children: [
                       Text('Supply Inventory  /  ${_label(controller.page)}', style: const TextStyle(color: muted, fontWeight: FontWeight.w600)),
@@ -139,7 +139,7 @@ class _Sidebar extends StatelessWidget {
     final account = controller.state!.account.name;
     return Container(
       width: 272,
-      decoration: const BoxDecoration(color: Colors.white, border: Border(right: BorderSide(color: line))),
+      decoration: const BoxDecoration(color: navy),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -156,8 +156,8 @@ class _Sidebar extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('NCSC REGION I', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.3, color: ink)),
-                      Text('Supply Inventory', style: TextStyle(color: muted, fontSize: 12)),
+                      Text('NCSC REGION I', style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.3, color: cream)),
+                      Text('Supply Inventory', style: TextStyle(color: tide, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -181,7 +181,7 @@ class _Sidebar extends StatelessWidget {
                 const SizedBox(height: 18),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: Text('National Commission\nof Senior Citizens', style: TextStyle(color: muted, fontSize: 12, height: 1.35)),
+                  child: Text('National Commission\nof Senior Citizens', style: TextStyle(color: tide, fontSize: 12, height: 1.35)),
                 ),
               ],
             ),
@@ -204,7 +204,7 @@ class _NavLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
-      child: Text(text.toUpperCase(), style: const TextStyle(color: muted, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+      child: Text(text.toUpperCase(), style: const TextStyle(color: tide, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
     );
   }
 }
@@ -223,7 +223,7 @@ class _NavButton extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: Material(
-        color: selected ? const Color(0xFFE8F0FB) : Colors.transparent,
+        color: selected ? tide : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
@@ -232,9 +232,9 @@ class _NavButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
-                Icon(icon, size: 18, color: selected ? const Color(0xFF1B4F8A) : const Color(0xFF475467)),
+                Icon(icon, size: 18, color: selected ? navy : cream),
                 const SizedBox(width: 10),
-                Text(label, style: TextStyle(fontWeight: selected ? FontWeight.w700 : FontWeight.w600, color: selected ? const Color(0xFF1B4F8A) : ink)),
+                Text(label, style: TextStyle(fontWeight: selected ? FontWeight.w700 : FontWeight.w600, color: selected ? navy : cream)),
               ],
             ),
           ),
@@ -254,7 +254,7 @@ class _AccountButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = controller.page == AppPage.account;
     return Material(
-      color: selected ? const Color(0xFFE8F0FB) : const Color(0xFFF8FAFC),
+      color: selected ? tide : const Color(0xFF0A3D56),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -263,14 +263,14 @@ class _AccountButton extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           child: Row(
             children: [
-              const CircleAvatar(radius: 16, backgroundColor: Color(0xFF1B4F8A), child: Icon(Icons.person, size: 16, color: Colors.white)),
+              CircleAvatar(radius: 16, backgroundColor: selected ? navy : tide, child: Icon(Icons.person, size: 16, color: selected ? cream : navy)),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('My Account', style: TextStyle(fontSize: 12, color: muted)),
-                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, color: ink)),
+                    Text('My Account', style: TextStyle(fontSize: 12, color: selected ? navy : tide)),
+                    Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w700, color: selected ? navy : cream)),
                   ],
                 ),
               ),

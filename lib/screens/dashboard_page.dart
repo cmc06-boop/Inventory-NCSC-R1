@@ -74,7 +74,7 @@ class DashboardPage extends StatelessWidget {
                         }
                       },
                       cells: [
-                        DataCell(Text(row.reference, style: const TextStyle(color: Color(0xFF1B4F8A), fontWeight: FontWeight.w700))),
+                        DataCell(Text(row.reference, style: const TextStyle(color: tide, fontWeight: FontWeight.w700))),
                         DataCell(Text(formatDate(row.date))),
                         DataCell(Text(row.kind)),
                         DataCell(Text(row.party)),
@@ -149,7 +149,7 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = alert ? const Color(0xFFB42318) : const Color(0xFF1B4F8A);
+    final tint = alert ? signal : navy;
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
