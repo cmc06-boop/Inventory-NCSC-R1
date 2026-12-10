@@ -114,7 +114,7 @@ class _LoginPageState extends State<LoginPage> {
                 child: Align(
                   alignment: wide ? Alignment.centerRight : Alignment.center,
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(20, 24, wide ? 92 : 20, 24),
+                    padding: EdgeInsets.fromLTRB(20, 24, wide ? 72 : 20, 24),
                     child: SizedBox(
                       width: panelWidth,
                       child: _form(wide ? constraints.maxHeight * (widget.setup ? .70 : .61) : 0),
