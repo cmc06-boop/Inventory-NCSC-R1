@@ -171,7 +171,7 @@ class _LoginPageState extends State<LoginPage> {
                       maxLines: 1,
                       softWrap: false,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
                         height: 1.1,
                         color: Color(0xFF091F2D),
@@ -183,7 +183,7 @@ class _LoginPageState extends State<LoginPage> {
                     'Region I',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                       height: 1.1,
                       color: Color(0xFF091F2D),
@@ -191,10 +191,10 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   SizedBox(height: widget.setup ? 15 : 18),
                   Text(
-                    widget.setup ? 'Admin Account Setup' : 'Welcome',
+                    widget.setup ? 'Admin Account Setup' : 'Login',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: widget.setup ? 29 : 26,
+                      fontSize: widget.setup ? 29 : 21,
                       height: 1.1,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0,
