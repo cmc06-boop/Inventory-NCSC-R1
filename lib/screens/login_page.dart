@@ -30,6 +30,7 @@ class _LoginPageState extends State<LoginPage> {
   final confirmation = TextEditingController();
   bool busy = false;
   bool _loginHovered = false;
+  bool _panelHovered = false;
   bool showPassword = false;
   String? error;
 
@@ -120,181 +121,184 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _form(double minHeight) {
-    final highlighted = !widget.setup && !busy && _loginHovered;
+    final buttonHovered = !widget.setup && !busy && _loginHovered;
+    final panelHovered = !widget.setup && _panelHovered;
     final duration = MediaQuery.of(context).disableAnimations
         ? Duration.zero
         : const Duration(milliseconds: 180);
     final radius = BorderRadius.circular(48);
-    return Container(
-      constraints: BoxConstraints(minHeight: minHeight),
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFFF7E9), Color(0xFFFFEBD5), Color(0xFFFDF3E4)],
-        ),
-        border: Border.all(color: Colors.white.withValues(alpha: .65)),
-        boxShadow: const [
-          BoxShadow(color: Color(0x66000000), blurRadius: 45, offset: Offset(0, 18)),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Stack(
-          children: [
-            const Positioned.fill(
-              child: IgnorePointer(child: CustomPaint(painter: _PanelArc())),
+    return MouseRegion(
+      onEnter: widget.setup ? null : (_) => setState(() => _panelHovered = true),
+      onExit: widget.setup ? null : (_) => setState(() => _panelHovered = false),
+      child: AnimatedScale(
+        scale: panelHovered ? 1.025 : 1.0,
+        duration: duration,
+        curve: Curves.easeOutCubic,
+        child: AnimatedContainer(
+          duration: duration,
+          curve: Curves.easeOutCubic,
+          constraints: BoxConstraints(minHeight: minHeight),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFF7E9), Color(0xFFFFEBD5), Color(0xFFFDF3E4)],
             ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(28, widget.setup ? 20 : 24, 28, widget.setup ? 20 : 28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: DecoratedBox(
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0x26000000),
-                            blurRadius: 9,
-                            offset: Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Image.asset(
-                        'assets/ncsc-logo.png',
-                        width: 72,
-                        height: 72,
-                        fit: BoxFit.contain,
-                        semanticLabel: 'NCSC logo',
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: widget.setup ? 15 : 18),
-                  Text(
-                    widget.setup ? 'Admin Account Setup' : 'Login',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: widget.setup ? 29 : 27,
-                      height: 1.1,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0,
-                      color: _labelColor,
-                    ),
-                  ),
-                  SizedBox(height: widget.setup ? 12 : 23),
-                  if (widget.setup) ...[
-                    _field('Full name', name, Icons.person_outline),
-                    const SizedBox(height: 12),
-                  ],
-                  _field('Username', username, Icons.person_outline),
-                  SizedBox(height: widget.setup ? 20 : 14),
-                  _field('Password', password, Icons.lock_outline,
-                    secret: true, last: !widget.setup, toggle: true),
-                  if (widget.setup) ...[
-                    const SizedBox(height: 12),
-                    _field('Confirm password', confirmation, Icons.lock_outline, secret: true, last: true),
-                    const SizedBox(height: 8),
-                    const Text('Use at least 12 characters.', style: TextStyle(color: muted, fontSize: 12)),
-                  ],
-                  if (error != null) ...[
-                    const SizedBox(height: 10),
-                    Text(error!, style: const TextStyle(color: signal)),
-                  ],
-                  if (widget.controller.message != null) ...[
-                    const SizedBox(height: 10),
-                    Text(widget.controller.message!,
-                      style: TextStyle(color: widget.controller.messageIsError ? signal : navy)),
-                  ],
-                  SizedBox(height: widget.setup ? 18 : 24),
-                  Align(
-                    alignment: Alignment.center,
-                    child: SizedBox(
-                      width: widget.setup ? double.infinity : 170,
-                      child: MouseRegion(
-                        cursor: !widget.setup && !busy ? SystemMouseCursors.click : SystemMouseCursors.basic,
-                        onEnter: widget.setup ? null : (_) => setState(() => _loginHovered = true),
-                        onExit: widget.setup ? null : (_) => setState(() => _loginHovered = false),
-                        child: AnimatedScale(
-                          scale: highlighted ? 1.04 : 1,
-                          duration: duration,
-                          curve: Curves.easeOutCubic,
-                          child: AnimatedContainer(
-                                duration: duration,
-                                curve: Curves.easeOutCubic,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(colors: [Color(0xFFD20D27), Color(0xFF79000C)]),
-                                  borderRadius: BorderRadius.circular(40),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x33780000),
-                                      blurRadius: 18,
-                                      offset: Offset(0, 9),
-                                    ),
-                                  ],
-                                ),
-                                foregroundDecoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(40),
-                                  border: Border.all(
-                                    color: highlighted
-                                        ? const Color(0xFFD96B75)
-                                        : Colors.transparent,
-                                    width: 1.4,
-                                  ),
-                                ),
-                                child: FilledButton(
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: Colors.transparent,
-                                    disabledBackgroundColor: Colors.transparent,
-                                    foregroundColor: Colors.white,
-                                    disabledForegroundColor: Colors.white70,
-                                    minimumSize: Size(0, widget.setup ? 61 : 40),
-                                    tapTargetSize: widget.setup ? MaterialTapTargetSize.padded : MaterialTapTargetSize.shrinkWrap,
-                                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.setup ? 14 : 5),
-                                    shape: const StadiumBorder(),
-                                  ).copyWith(
-                                    overlayColor: widget.setup
-                                        ? null
-                                        : WidgetStateProperty.resolveWith<Color?>((states) {
-                                            if (states.contains(WidgetState.pressed) ||
-                                                states.contains(WidgetState.focused)) {
-                                              return const Color(0x1FFFFFFF);
-                                            }
-                                            return Colors.transparent;
-                                          }),
-                                  ),
-                                  onPressed: busy ? null : _submit,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Flexible(child: Text(
-                                        busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'LOGIN',
-                                        style: TextStyle(fontSize: widget.setup ? 21 : 17, fontWeight: FontWeight.w700),
-                                      )),
-                                      if (widget.setup) ...[
-                                        const SizedBox(width: 12),
-                                        const Icon(Icons.arrow_forward_rounded, size: 23),
-                                      ],
-                                    ],
-                                  ),
-                                ),
+            border: Border.all(
+              color: panelHovered ? const Color(0xFFD6AD77) : Colors.white.withValues(alpha: .65),
+            ),
+            boxShadow: const [
+              BoxShadow(color: Color(0x66000000), blurRadius: 45, offset: Offset(0, 18)),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: IgnorePointer(child: CustomPaint(painter: _PanelArc())),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(28, widget.setup ? 20 : 24, 28, widget.setup ? 20 : 28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: DecoratedBox(
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0x26000000),
+                                blurRadius: 9,
+                                offset: Offset(0, 3),
                               ),
+                            ],
+                          ),
+                          child: Image.asset(
+                            'assets/ncsc-logo.png',
+                            width: 72,
+                            height: 72,
+                            fit: BoxFit.contain,
+                            semanticLabel: 'NCSC logo',
+                          ),
                         ),
                       ),
-                    ),
+                      SizedBox(height: widget.setup ? 15 : 18),
+                      Text(
+                        widget.setup ? 'Admin Account Setup' : 'Login',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: widget.setup ? 29 : 27,
+                          height: 1.1,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0,
+                          color: _labelColor,
+                        ),
+                      ),
+                      SizedBox(height: widget.setup ? 12 : 23),
+                      if (widget.setup) ...[
+                        _field('Full name', name, Icons.person_outline),
+                        const SizedBox(height: 12),
+                      ],
+                      _field('Username', username, Icons.person_outline),
+                      SizedBox(height: widget.setup ? 20 : 14),
+                      _field('Password', password, Icons.lock_outline,
+                        secret: true, last: !widget.setup, toggle: true),
+                      if (widget.setup) ...[
+                        const SizedBox(height: 12),
+                        _field('Confirm password', confirmation, Icons.lock_outline, secret: true, last: true),
+                        const SizedBox(height: 8),
+                        const Text('Use at least 12 characters.', style: TextStyle(color: muted, fontSize: 12)),
+                      ],
+                      if (error != null) ...[
+                        const SizedBox(height: 10),
+                        Text(error!, style: const TextStyle(color: signal)),
+                      ],
+                      if (widget.controller.message != null) ...[
+                        const SizedBox(height: 10),
+                        Text(widget.controller.message!,
+                          style: TextStyle(color: widget.controller.messageIsError ? signal : navy)),
+                      ],
+                      SizedBox(height: widget.setup ? 18 : 24),
+                      Align(
+                        alignment: Alignment.center,
+                        child: SizedBox(
+                          width: widget.setup ? double.infinity : 170,
+                          child: MouseRegion(
+                            cursor: !widget.setup && !busy ? SystemMouseCursors.click : SystemMouseCursors.basic,
+                            onEnter: widget.setup ? null : (_) => setState(() => _loginHovered = true),
+                            onExit: widget.setup ? null : (_) => setState(() => _loginHovered = false),
+                            child: AnimatedScale(
+                              scale: buttonHovered ? 1.04 : 1,
+                              duration: duration,
+                              curve: Curves.easeOutCubic,
+                              child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(colors: [Color(0xFFD20D27), Color(0xFF79000C)]),
+                                      borderRadius: BorderRadius.circular(40),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0x33780000),
+                                          blurRadius: 18,
+                                          offset: Offset(0, 9),
+                                        ),
+                                      ],
+                                    ),
+                                    child: FilledButton(
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: Colors.transparent,
+                                        disabledBackgroundColor: Colors.transparent,
+                                        foregroundColor: Colors.white,
+                                        disabledForegroundColor: Colors.white70,
+                                        minimumSize: Size(0, widget.setup ? 61 : 40),
+                                        tapTargetSize: widget.setup ? MaterialTapTargetSize.padded : MaterialTapTargetSize.shrinkWrap,
+                                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: widget.setup ? 14 : 5),
+                                        shape: const StadiumBorder(),
+                                      ).copyWith(
+                                        overlayColor: widget.setup
+                                            ? null
+                                            : WidgetStateProperty.resolveWith<Color?>((states) {
+                                                if (states.contains(WidgetState.pressed) ||
+                                                    states.contains(WidgetState.focused)) {
+                                                  return const Color(0x1FFFFFFF);
+                                                }
+                                                return Colors.transparent;
+                                              }),
+                                      ),
+                                      onPressed: busy ? null : _submit,
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Flexible(child: Text(
+                                            busy ? 'Please wait' : widget.setup ? 'Create admin account' : 'LOGIN',
+                                            style: TextStyle(fontSize: widget.setup ? 21 : 17, fontWeight: FontWeight.w700),
+                                          )),
+                                          if (widget.setup) ...[
+                                            const SizedBox(width: 12),
+                                            const Icon(Icons.arrow_forward_rounded, size: 23),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: widget.setup ? 15 : 18),
+                      const Text('For Authorized NCSC Personnel Only',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 11, color: muted)),
+                    ],
                   ),
-                  SizedBox(height: widget.setup ? 15 : 18),
-                  const Text('For Authorized NCSC Personnel Only',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 11, color: muted)),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
