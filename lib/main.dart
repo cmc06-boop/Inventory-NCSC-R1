@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:material_ui/material_ui.dart';
 
 import 'data/inventory_repository.dart';
@@ -52,6 +53,18 @@ class _InventoryAppState extends State<InventoryApp> {
         builder: (context, _) {
           if (!controller.ready) {
             return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          }
+          // Explicit debug-only design preview. Release builds always use
+          // the normal first-run and authentication flow.
+          if (kDebugMode &&
+              const bool.fromEnvironment('PREVIEW_ADMIN_SETUP') &&
+              controller.session == null &&
+              controller.loadError == null) {
+            return LoginPage(
+              controller: controller,
+              setup: true,
+              previewOnly: true,
+            );
           }
           if (controller.session == null && controller.loadError == null) {
             return LoginPage(controller: controller, setup: controller.needsAccount);
