@@ -174,6 +174,10 @@ class _Sidebar extends StatelessWidget {
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
+            child: Center(child: _LogoutButton(controller: controller)),
+          ),
         ],
       ),
     );
@@ -240,6 +244,53 @@ class _HeaderAction extends StatelessWidget {
         minimumSize: const Size(40, 40),
       ),
       icon: Icon(icon, size: 22),
+    );
+  }
+}
+
+class _LogoutButton extends StatelessWidget {
+  const _LogoutButton({required this.controller});
+
+  final InventoryController controller;
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Logout', textAlign: TextAlign.center),
+        content: const Text(
+          'Are you sure you want to log out?',
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: deepRed, foregroundColor: Colors.white),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      controller.signOut();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () => _confirmLogout(context),
+      style: TextButton.styleFrom(
+        foregroundColor: cream,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+      icon: const Icon(Icons.logout, size: 18),
+      label: const Text('Logout', style: TextStyle(fontWeight: FontWeight.w600)),
     );
   }
 }
