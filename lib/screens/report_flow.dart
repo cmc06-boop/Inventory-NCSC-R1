@@ -14,21 +14,20 @@ import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 
 /// Report flow, in the same order as the prototype:
-/// 1. Choose a month (RPCI) or an RIS (Stock Card).
-/// 2. For RPCI, optionally type the physical count. Stock does not change.
-/// 3. Download the Appendix PDF, and save a copy so it can be opened again.
+/// Choose report options, preview the report and download the Appendix PDF.
+/// Physical count verification never changes inventory balances.
 
-Future<void> openRpci(BuildContext context, InventoryController controller, Map<String, dynamic> month) {
+Future<void> openRpci(BuildContext context, InventoryController controller, Map<String, dynamic> month, {bool? verify}) {
   return showDialog<void>(
     context: context,
-    builder: (context) => _RpciFlow(controller: controller, month: month),
+    builder: (context) => _RpciFlow(controller: controller, month: month, initialVerify: verify),
   );
 }
 
-Future<void> openStockCard(BuildContext context, InventoryController controller, String requestId) {
+Future<void> openStockCard(BuildContext context, InventoryController controller, String requestId, {String? selectedItemId}) {
   return showDialog<void>(
     context: context,
-    builder: (context) => _StockFlow(controller: controller, requestId: requestId),
+    builder: (context) => _StockFlow(controller: controller, requestId: requestId, selectedItemId: selectedItemId),
   );
 }
 
@@ -55,10 +54,11 @@ Future<void> downloadReport(Map<String, dynamic> report) async {
 }
 
 class _RpciFlow extends StatefulWidget {
-  const _RpciFlow({required this.controller, required this.month});
+  const _RpciFlow({required this.controller, required this.month, this.initialVerify});
 
   final InventoryController controller;
   final Map<String, dynamic> month;
+  final bool? initialVerify;
 
   @override
   State<_RpciFlow> createState() => _RpciFlowState();
@@ -74,6 +74,7 @@ class _RpciFlowState extends State<_RpciFlow> {
   @override
   void initState() {
     super.initState();
+    verify = widget.initialVerify ?? false;
     countedBy = TextEditingController();
     final source = InventoryEngine.rpciRows(widget.controller.state!, widget.month['asOf'] as String);
     lines = [
@@ -116,7 +117,7 @@ class _RpciFlowState extends State<_RpciFlow> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SwitchListTile(
+          if (widget.initialVerify == null) SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Enter the physical count'),
             subtitle: const Text('Leave this off to keep a draft with the book balance only.'),
@@ -179,9 +180,7 @@ class _RpciFlowState extends State<_RpciFlow> {
             children: [
               OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
               const Spacer(),
-              OutlinedButton(onPressed: _download, child: const Text('Download PDF')),
-              const SizedBox(width: 8),
-              FilledButton(onPressed: _save, child: const Text('Save copy')),
+              FilledButton(onPressed: _download, child: const Text('Download PDF')),
             ],
           ),
         ],
@@ -219,37 +218,26 @@ class _RpciFlowState extends State<_RpciFlow> {
     try {
       await downloadReport(_draft());
       if (mounted) setState(() => error = '');
-    } on InventoryException catch (exception) {
-      setState(() => error = exception.message);
+    } catch (exception) {
+      if (mounted) setState(() => error = exception is InventoryException ? exception.message : exception.toString());
     }
   }
 
-  Future<void> _save() async {
-    try {
-      final report = _draft();
-      final saved = await widget.controller.update((state) {
-        state.reports.insert(0, report);
-        InventoryEngine.addAudit(state, 'RPCI saved', '${report['title']}');
-      }, 'RPCI copy saved. Inventory balances were not changed.');
-      if (saved && mounted) Navigator.pop(context);
-    } on InventoryException catch (exception) {
-      setState(() => error = exception.message);
-    }
-  }
 }
 
 class _StockFlow extends StatefulWidget {
-  const _StockFlow({required this.controller, required this.requestId});
+  const _StockFlow({required this.controller, required this.requestId, this.selectedItemId});
 
   final InventoryController controller;
   final String requestId;
+  final String? selectedItemId;
 
   @override
   State<_StockFlow> createState() => _StockFlowState();
 }
 
 class _StockFlowState extends State<_StockFlow> {
-  String itemId = '';
+  late String itemId = widget.selectedItemId ?? '';
   String error = '';
 
   @override
@@ -272,7 +260,7 @@ class _StockFlowState extends State<_StockFlow> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DropdownButtonFormField<String>(
+          if (widget.selectedItemId == null) DropdownButtonFormField<String>(
             initialValue: itemId,
             decoration: const InputDecoration(labelText: 'Supply item'),
             items: [
@@ -296,21 +284,7 @@ class _StockFlowState extends State<_StockFlow> {
             children: [
               OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
               const Spacer(),
-              OutlinedButton(onPressed: report == null ? null : () => downloadReport(report!), child: const Text('Download PDF')),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: report == null
-                    ? null
-                    : () async {
-                        final copy = report!;
-                        final saved = await widget.controller.update((state) {
-                          state.reports.insert(0, copy);
-                          InventoryEngine.addAudit(state, 'Stock Card saved', '${copy['title']}');
-                        }, 'Stock Card copy saved.');
-                        if (saved && context.mounted) Navigator.pop(context);
-                      },
-                child: const Text('Save copy'),
-              ),
+              FilledButton(onPressed: report == null ? null : () => downloadReport(report!), child: const Text('Download PDF')),
             ],
           ),
         ],

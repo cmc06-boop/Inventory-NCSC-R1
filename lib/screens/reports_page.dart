@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
 import '../logic/inventory_engine.dart';
-import '../state/inventory_controller.dart';
 import '../theme/app_theme.dart';
+import '../state/inventory_controller.dart';
 import '../widgets/common.dart';
 import 'report_flow.dart';
 
@@ -18,277 +18,270 @@ class ReportsPage extends StatefulWidget {
 
 class _ReportsPageState extends State<ReportsPage> {
   bool stock = false;
-  final search = TextEditingController();
-  String year = '';
-  String month = '';
+  bool semiannual = false;
+  bool verify = false;
+  int year = DateTime.now().year;
+  int month = DateTime.now().month;
+  int semester = DateTime.now().month <= 6 ? 1 : 2;
   String officeId = '';
+  String requestId = '';
   String itemId = '';
-  String? from;
-  String? to;
 
-
-  @override
-  void dispose() {
-    search.dispose();
-    super.dispose();
-  }
+  static const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
 
   @override
   Widget build(BuildContext context) {
     final state = widget.controller.state!;
-    final rows = stock ? _stockRows(state) : _rpciRows(state);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final periods = InventoryEngine.rpciMonths(state);
+    final years = <int>{
+      today.year,
+      for (final row in periods) int.parse((row['start'] as String).substring(0, 4)),
+    }.toList()..sort((a, b) => b.compareTo(a));
+    final selectedYear = years.contains(year) ? year : today.year;
+    final maxMonth = selectedYear == today.year ? today.month : 12;
+    final selectedMonth = month.clamp(1, maxMonth).toInt();
+    final maxSemester = maxMonth <= 6 ? 1 : 2;
+    final selectedSemester = semester.clamp(1, maxSemester).toInt();
+    final startMonth = semiannual ? (selectedSemester == 1 ? 1 : 7) : selectedMonth;
+    final endMonth = semiannual ? (selectedSemester == 1 ? 6 : 12) : selectedMonth;
+    final start = DateTime(selectedYear, startMonth, 1);
+    final end = DateTime(selectedYear, endMonth + 1, 0);
+    final asOf = end.isAfter(today) ? today : end;
+    final rpciRows = stock ? <Map<String, dynamic>>[] : InventoryEngine.rpciRows(state, isoDate(asOf));
+    final period = <String, dynamic>{
+      'title': semiannual
+          ? '${months[startMonth - 1]} – ${months[endMonth - 1]} $selectedYear'
+          : '${months[selectedMonth - 1]} $selectedYear',
+      'start': isoDate(start),
+      'end': isoDate(end),
+      'asOf': isoDate(asOf),
+      'itemCount': rpciRows.length,
+      'inProgress': end.isAfter(today),
+    };
+
+    final offices = state.offices;
+    final selectedOffice = offices.any((office) => office.id == officeId) ? officeId : '';
+    final releasedRequests = state.issuances.where((row) => row.active).map((row) => row.requestId).toSet();
+    final requests = state.requests.where((request) =>
+      request.active && releasedRequests.contains(request.id) &&
+      (selectedOffice.isEmpty || request.officeId == selectedOffice)
+    ).toList()..sort((a, b) => b.date.compareTo(a.date));
+    final selectedRequest = requests.any((request) => request.id == requestId) ? requestId : '';
+    final lines = selectedRequest.isEmpty ? null : InventoryEngine.requestLines(state, selectedRequest);
+    final selectedItem = lines != null && lines.any((line) => line.item.id == itemId) ? itemId : '';
+    final canGenerate = stock ? selectedRequest.isNotEmpty && lines != null && lines.isNotEmpty : rpciRows.isNotEmpty;
 
     return PageLayout(
       children: [
         const PageHeading(
           title: 'Reports',
-          subtitle: 'Prepare Appendix 66 or Appendix 58, download the PDF, and keep a copy.',
+          subtitle: 'Generate and download inventory reports.',
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: SegmentedButton<bool>(
-            expandedInsets: null,
-            style: SegmentedButton.styleFrom(visualDensity: VisualDensity.compact),
-            segments: const [
-              ButtonSegment(value: false, label: Text('RPCI  ·  Appendix 66'), icon: Icon(Icons.fact_check_outlined)),
-              ButtonSegment(value: true, label: Text('Stock Card  ·  Appendix 58'), icon: Icon(Icons.receipt_long_outlined)),
-            ],
-            selected: {stock},
-            onSelectionChanged: (value) => setState(() {
-              stock = value.first;
-            }),
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth >= 560 ? (constraints.maxWidth - 14) / 2 : constraints.maxWidth;
+            return Wrap(
+              spacing: 14,
+              runSpacing: 12,
+              children: [
+                SizedBox(width: width, child: _reportType(
+                  selected: !stock,
+                  title: 'RPCI',
+                  subtitle: 'Report on the Physical Count of Inventories · Appendix 66',
+                  icon: Icons.fact_check_outlined,
+                  onTap: () => setState(() => stock = false),
+                )),
+                SizedBox(width: width, child: _reportType(
+                  selected: stock,
+                  title: 'Stock Card',
+                  subtitle: 'Stock movements by RIS · Appendix 58',
+                  icon: Icons.receipt_long_outlined,
+                  onTap: () => setState(() => stock = true),
+                )),
+              ],
+            );
+          },
         ),
-        const SizedBox(height: 14),
-        _filters(state),
-        if (stock && from != null && to != null && from!.compareTo(to!) > 0)
-          const Padding(padding: EdgeInsets.only(top: 8), child: Text('Choose a From date on or before the To date.', style: TextStyle(color: Color(0xFFB54708)))),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         Panel(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-          child: rows.isEmpty
-              ? EmptyNote(stock ? 'No matching Stock Cards.' : 'No matching monthly reports.')
-              : dataTable(
-                  context,
-                  columns: stock
-                      ? const [
-                          DataColumn(label: Text('RIS')),
-                          DataColumn(label: Text('Office')),
-                          DataColumn(label: Text('Items')),
-                          DataColumn(label: Text('Last release')),
-                          DataColumn(label: Text('Status')),
-                        ]
-                      : const [
-                          DataColumn(label: Text('Month')),
-                          DataColumn(label: Text('As of')),
-                          DataColumn(label: Text('Items')),
-                          DataColumn(label: Text('Period')),
-                        ],
-                  rows: [
-                    for (final row in rows)
-                      stock ? _stockRow(context, row) : _monthRow(context, row),
-                  ],
-                ),
-        ),
-        const SizedBox(height: 22),
-        const Text('Saved copies', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
-        const SizedBox(height: 8),
-        Panel(
-          child: state.reports.isEmpty
-              ? const EmptyNote('No copies saved yet. Open a report and choose Save copy.')
-              : Column(
-                  children: [
-                    for (final report in state.reports)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('${report['title'] ?? 'Report'}', style: const TextStyle(fontWeight: FontWeight.w700, color: ink)),
-                                  const SizedBox(height: 2),
-                                  Text('${report['kind'] == 'stock' ? 'Stock Card' : 'RPCI'} · ${formatTimestamp('${report['createdAt'] ?? ''}')}', style: const TextStyle(color: muted, fontSize: 12)),
-                                ],
-                              ),
-                            ),
-                            TextButton(onPressed: () => openSavedReport(context, Map<String, dynamic>.from(report)), child: const Text('Open')),
-                            TextButton(onPressed: () => downloadReport(Map<String, dynamic>.from(report)), child: const Text('PDF')),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Report Options', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: ink)),
+              const SizedBox(height: 16),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth >= 560 ? (constraints.maxWidth - 14) / 2 : constraints.maxWidth;
+                  return Wrap(
+                    spacing: 14,
+                    runSpacing: 14,
+                    children: [
+                      if (!stock) ...[
+                        SizedBox(width: width, child: _option<bool>(
+                          label: 'Report period', value: semiannual,
+                          items: const [
+                            DropdownMenuItem(value: false, child: Text('Monthly')),
+                            DropdownMenuItem(value: true, child: Text('Semiannual')),
                           ],
-                        ),
-                      ),
-                  ],
+                          onChanged: (value) => setState(() => semiannual = value ?? false),
+                        )),
+                        SizedBox(width: width, child: _option<int>(
+                          label: 'Year', value: selectedYear,
+                          items: [for (final value in years) DropdownMenuItem(value: value, child: Text('$value'))],
+                          onChanged: (value) => setState(() {
+                            year = value ?? today.year;
+                            month = month.clamp(1, year == today.year ? today.month : 12).toInt();
+                            semester = semester.clamp(1, year == today.year && today.month <= 6 ? 1 : 2).toInt();
+                          }),
+                        )),
+                        SizedBox(width: constraints.maxWidth, child: semiannual
+                          ? _option<int>(
+                              label: 'Semester', value: selectedSemester,
+                              items: [
+                                const DropdownMenuItem(value: 1, child: Text('January – June')),
+                                if (maxSemester == 2) const DropdownMenuItem(value: 2, child: Text('July – December')),
+                              ],
+                              onChanged: (value) => setState(() => semester = value ?? 1),
+                            )
+                          : _option<int>(
+                              label: 'Month', value: selectedMonth,
+                              items: [for (var i = 1; i <= maxMonth; i++) DropdownMenuItem(value: i, child: Text(months[i - 1]))],
+                              onChanged: (value) => setState(() => month = value ?? selectedMonth),
+                            )),
+                      ] else ...[
+                        SizedBox(width: width, child: _option<String>(
+                          label: 'Office', value: selectedOffice,
+                          items: [
+                            const DropdownMenuItem(value: '', child: Text('All offices')),
+                            for (final office in offices) DropdownMenuItem(value: office.id, child: Text(office.name, overflow: TextOverflow.ellipsis)),
+                          ],
+                          onChanged: (value) => setState(() {
+                            officeId = value ?? '';
+                            requestId = '';
+                            itemId = '';
+                          }),
+                        )),
+                        SizedBox(width: width, child: _option<String>(
+                          label: 'RIS reference', value: selectedRequest,
+                          items: [
+                            const DropdownMenuItem(value: '', child: Text('Select RIS')),
+                            for (final request in requests) DropdownMenuItem(value: request.id, child: Text('${request.reference} · ${formatDate(request.date)}', overflow: TextOverflow.ellipsis)),
+                          ],
+                          onChanged: (value) => setState(() {
+                            requestId = value ?? '';
+                            itemId = '';
+                          }),
+                        )),
+                        SizedBox(width: constraints.maxWidth, child: _option<String>(
+                          label: 'Supply item', value: selectedItem,
+                          items: [
+                            const DropdownMenuItem(value: '', child: Text('All items in this RIS')),
+                            if (lines != null)
+                              for (final line in lines) DropdownMenuItem(value: line.item.id, child: Text('${line.item.stockNo} – ${line.item.description}', overflow: TextOverflow.ellipsis)),
+                          ],
+                          onChanged: selectedRequest.isEmpty ? null : (value) => setState(() => itemId = value ?? ''),
+                        )),
+                      ],
+                    ],
+                  );
+                },
+              ),
+              if (!stock) ...[
+                const SizedBox(height: 12),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Enter physical count'),
+                  subtitle: const Text('Leave off to generate an unverified book-balance draft.'),
+                  value: verify,
+                  onChanged: (value) => setState(() => verify = value),
                 ),
-        ),
-      ],
-    );
-  }
-
-  Widget _filters(dynamic state) {
-    if (!stock) {
-      final years = widget.controller.state!.purchases.map((row) => row.date.substring(0, 4)).toSet().toList()..sort((a, b) => b.compareTo(a));
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          SearchField(
-            width: 280,
-            controller: search,
-            hint: 'Search report month or year',
-            onChanged: (_) => setState(() {}),
-          ),
-          FilterMenu<String>(
-            value: year,
-            width: 140,
-            items: [
-              const DropdownMenuItem(value: '', child: Text('All years')),
-              for (final value in years) DropdownMenuItem(value: value, child: Text(value)),
+                const SizedBox(height: 8),
+                Text('As of ${formatDate(isoDate(asOf))} · ${rpciRows.length} supply items${end.isAfter(today) ? ' · Period in progress' : ''}',
+                  style: const TextStyle(color: muted, fontSize: 13)),
+                if (rpciRows.isEmpty)
+                  const Text('No purchased items are available for this period.', style: TextStyle(color: muted)),
+              ] else if (requests.isEmpty) ...[
+                const SizedBox(height: 12),
+                const Text('No RIS with recorded releases is available for this office.', style: TextStyle(color: muted)),
+              ],
+              const SizedBox(height: 20),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.icon(
+                  onPressed: !canGenerate ? null : () {
+                    if (stock) {
+                      openStockCard(context, widget.controller, selectedRequest, selectedItemId: selectedItem);
+                    } else {
+                      openRpci(context, widget.controller, period, verify: verify);
+                    }
+                  },
+                  icon: const Icon(Icons.description_outlined, size: 19),
+                  label: const Text('Generate Report'),
+                ),
+              ),
             ],
-            onChanged: (value) => setState(() {
-              year = value ?? '';
-            }),
           ),
-          FilterMenu<String>(
-            value: month,
-            width: 160,
-            items: [
-              const DropdownMenuItem(value: '', child: Text('All months')),
-              for (var index = 1; index <= 12; index++)
-                DropdownMenuItem(value: index.toString().padLeft(2, '0'), child: Text(_monthName(index))),
+        ),
+      ],
+    );
+  }
+
+  Widget _option<T>({
+    required String label,
+    required T value,
+    required List<DropdownMenuItem<T>> items,
+    required ValueChanged<T?>? onChanged,
+  }) {
+    return DropdownButtonFormField<T>(
+      key: ValueKey('$label:$value'),
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: label),
+      items: items,
+      onChanged: onChanged,
+    );
+  }
+
+  Widget _reportType({
+    required bool selected,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: selected ? wash : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: selected ? navy : line, width: selected ? 1.5 : 1),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              Icon(icon, color: navy, size: 30),
+              const SizedBox(width: 14),
+              Expanded(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
+                  const SizedBox(height: 4),
+                  Text(subtitle, style: const TextStyle(fontSize: 12, color: muted)),
+                ],
+              )),
+              if (selected) const Icon(Icons.check_circle, color: navy, size: 19),
             ],
-            onChanged: (value) => setState(() {
-              month = value ?? '';
-            }),
           ),
-          if (search.text.isNotEmpty || year.isNotEmpty || month.isNotEmpty)
-            TextButton(onPressed: () => setState(() { search.clear(); year = ''; month = ''; }), child: const Text('Clear')),
-        ],
-      );
-    }
-
-    final offices = widget.controller.state!.offices;
-    final items = widget.controller.state!.items.toList()..sort((a, b) => a.description.compareTo(b.description));
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        SearchField(
-          width: 300,
-          controller: search,
-          hint: 'Search RIS, office, or supply item',
-          onChanged: (_) => setState(() {}),
         ),
-        FilterMenu<String>(
-          value: officeId,
-          width: 150,
-          items: [
-            const DropdownMenuItem(value: '', child: Text('All offices')),
-            for (final office in offices) DropdownMenuItem(value: office.id, child: Text(office.code)),
-          ],
-          onChanged: (value) => setState(() {
-            officeId = value ?? '';
-          }),
-        ),
-        FilterMenu<String>(
-          value: itemId,
-          width: 140,
-          items: [
-            const DropdownMenuItem(value: '', child: Text('All items')),
-            for (final item in items) DropdownMenuItem(value: item.id, child: Text(item.stockNo)),
-          ],
-          onChanged: (value) => setState(() {
-            itemId = value ?? '';
-          }),
-        ),
-        DateFieldButton(label: 'From', value: from, onChanged: (value) => setState(() { from = value; })),
-        DateFieldButton(label: 'To', value: to, onChanged: (value) => setState(() { to = value; })),
-        if (search.text.isNotEmpty || officeId.isNotEmpty || itemId.isNotEmpty || from != null || to != null)
-          TextButton(
-            onPressed: () => setState(() {
-              search.clear();
-              officeId = '';
-              itemId = '';
-              from = null;
-              to = null;
-            }),
-            child: const Text('Clear'),
-          ),
-      ],
+      ),
     );
-  }
-
-  List<Map<String, dynamic>> _rpciRows(dynamic state) {
-    final needle = search.text.trim().toLowerCase();
-    return InventoryEngine.rpciMonths(widget.controller.state!).where((row) {
-      final title = row['title'] as String;
-      final start = row['start'] as String;
-      if (year.isNotEmpty && !start.startsWith(year)) return false;
-      if (month.isNotEmpty && start.substring(5, 7) != month) return false;
-      return needle.isEmpty || title.toLowerCase().contains(needle) || start.contains(needle);
-    }).toList();
-  }
-
-  List<Map<String, dynamic>> _stockRows(dynamic state) {
-    final records = widget.controller.state!;
-    final needle = search.text.trim().toLowerCase();
-    final matched = <Map<String, dynamic>>[];
-    for (final request in records.requests.where((row) => row.active)) {
-      if (officeId.isNotEmpty && request.officeId != officeId) continue;
-      final lines = InventoryEngine.requestLines(records, request.id);
-      if (itemId.isNotEmpty && lines.every((line) => line.item.id != itemId)) continue;
-      final releases = records.issuances.where((row) => row.requestId == request.id && row.active).toList()..sort((a, b) => a.date.compareTo(b.date));
-      final dates = [request.date, ...releases.map((row) => row.date)];
-      if ((from != null || to != null) && !dates.any((date) => (from == null || date.compareTo(from!) >= 0) && (to == null || date.compareTo(to!) <= 0))) {
-        continue;
-      }
-      final office = InventoryEngine.officeName(records, request.officeId);
-      final names = lines.map((line) => '${line.item.description} ${line.item.stockNo}').join(' ');
-      final haystack = '${request.reference} $office $names'.toLowerCase();
-      if (needle.isNotEmpty && !haystack.contains(needle)) continue;
-      matched.add({
-        'id': request.id,
-        'reference': request.reference,
-        'office': office,
-        'items': lines.length,
-        'last': releases.isEmpty ? '' : releases.last.date,
-        'status': InventoryEngine.requestStatus(records, request),
-      });
-    }
-    matched.sort((a, b) => ('${b['last']}'.isEmpty ? '${b['reference']}' : '${b['last']}').compareTo('${a['last']}'.isEmpty ? '${a['reference']}' : '${a['last']}'));
-    return matched;
-  }
-
-  DataRow _monthRow(BuildContext context, Map<String, dynamic> row) {
-    return DataRow(
-      onSelectChanged: (_) => openRpci(context, widget.controller, row),
-      cells: [
-        DataCell(Text(row['title'] as String, style: const TextStyle(fontWeight: FontWeight.w700, color: tide))),
-        DataCell(Text(formatDate(row['asOf'] as String))),
-        DataCell(Text('${row['itemCount']}')),
-        DataCell(Text(row['inProgress'] == true ? 'In progress' : 'Closed')),
-      ],
-    );
-  }
-
-  DataRow _stockRow(BuildContext context, Map<String, dynamic> row) {
-    return DataRow(
-      onSelectChanged: (_) => openStockCard(context, widget.controller, row['id'] as String),
-      cells: [
-        DataCell(Text(row['reference'] as String, style: const TextStyle(fontWeight: FontWeight.w700, color: tide))),
-        DataCell(Text(row['office'] as String)),
-        DataCell(Text('${row['items']}')),
-        DataCell(Text((row['last'] as String).isEmpty ? 'Not issued yet' : formatDate(row['last'] as String))),
-        DataCell(StatusPill(label: row['status'] as String)),
-      ],
-    );
-  }
-
-  String _monthName(int month) {
-    const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    return names[month - 1];
   }
 }
-
