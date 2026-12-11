@@ -84,7 +84,6 @@ class _InventoryShellState extends State<InventoryShell> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _Sidebar(controller: controller),
-              const SizedBox(width: 10),
               Expanded(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(22),
@@ -143,6 +142,12 @@ Future<void> _openManagementDialog(BuildContext context, InventoryController con
   );
 }
 
+// Include the visual gap in the sidebar layout so the selected tab can
+// paint across it without overflowing or being clipped by the menu viewport.
+const double _sidebarGap = 10;
+const double _glassInset = 6.2;
+const double _sidebarTrailingSpace = _sidebarGap + _glassInset;
+
 class _Sidebar extends StatefulWidget {
   const _Sidebar({required this.controller});
 
@@ -162,114 +167,157 @@ class _SidebarState extends State<_Sidebar> {
     return AnimatedContainer(
       duration: _transition,
       curve: Curves.easeInOutCubic,
-      width: _collapsed ? 78 : 268,
-      // A light-catching glass rim. No BackdropFilter or shader blur is
-      // needed, keeping this decoration inexpensive on an office laptop.
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xB3B7D9ED), Color(0x50669BBC), Color(0x24669BBC), Color(0x80669BBC)],
-          stops: [0, .22, .68, 1],
-        ),
-        border: Border.all(color: const Color(0x88D6EAF6), width: 1.2),
-        boxShadow: const [
-          BoxShadow(color: Color(0x26001829), blurRadius: 8, offset: Offset(0, 3)),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(5),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(21)),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF286486), Color(0xFF003049), Color(0xFF002638), Color(0xFF174C68)],
-              stops: [0, .27, .74, 1],
-            ),
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              // Use the actual animated width rather than the target width,
-              // avoiding clipped text or flex overflow during the transition.
-              final compact = constraints.maxWidth < 226;
-              final toggle = IconButton(
-                tooltip: _collapsed ? 'Expand sidebar' : 'Collapse sidebar',
-                onPressed: () => setState(() => _collapsed = !_collapsed),
-                style: IconButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: const Color(0x30669BBC),
-                  minimumSize: const Size(30, 30),
-                  fixedSize: const Size(30, 30),
-                  padding: EdgeInsets.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      width: (_collapsed ? 78.0 : 268.0) + _sidebarGap,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // The glass enclosure remains a separate rounded panel.
+          Positioned.fill(
+            right: _sidebarGap,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(26),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xB3B7D9ED), Color(0x50669BBC), Color(0x24669BBC), Color(0x80669BBC)],
+                  stops: [0, .22, .68, 1],
                 ),
-                icon: Icon(_collapsed ? Icons.chevron_right : Icons.chevron_left, size: 19),
-              );
-              final logo = ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: Image.asset('assets/ncsc-logo.png', width: compact ? 40 : 44, height: compact ? 40 : 44, fit: BoxFit.contain),
-              );
-              Widget nav(AppPage page, IconData icon, String label) => _NavButton(
-                controller: controller, page: page, icon: icon, label: label, compact: compact,
-              );
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(compact ? 6 : 12, 14, compact ? 6 : 10, 14),
-                    child: compact
-                      ? Column(children: [logo, const SizedBox(height: 10), toggle])
-                      : Row(children: [
-                          logo,
-                          const SizedBox(width: 9),
-                          const Expanded(
-                            child: Text(
-                              'National Commission of Senior Citizens\nRegion I',
-                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.25, color: Colors.white),
-                            ),
-                          ),
-                          const SizedBox(width: 5),
-                          toggle,
-                        ]),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12),
-                    child: Divider(height: 1, thickness: 1, color: Color(0x40FFFFFF)),
-                  ),
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.only(top: 12, bottom: 8),
-                      children: [
-                        nav(AppPage.dashboard, Icons.space_dashboard_outlined, 'Dashboard'),
-                        nav(AppPage.inventory, Icons.inventory_2_outlined, 'Inventory'),
-                        nav(AppPage.purchases, Icons.shopping_bag_outlined, 'Purchases'),
-                        nav(AppPage.issuances, Icons.outbox_outlined, 'Issuances'),
-                        nav(AppPage.rpci, Icons.fact_check_outlined, 'RPCI'),
-                        nav(AppPage.reports, Icons.description_outlined, 'Reports'),
-                      ],
+                border: Border.all(color: const Color(0x88D6EAF6), width: 1.2),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x26001829), blurRadius: 8, offset: Offset(0, 3)),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(_glassInset),
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(21)),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF286486), Color(0xFF003049), Color(0xFF002638), Color(0xFF174C68)],
+                      stops: [0, .27, .74, 1],
                     ),
                   ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12),
-                    child: Divider(height: 1, thickness: 1, color: Color(0x40FFFFFF)),
-                  ),
-                  const SizedBox(height: 8),
-                  nav(AppPage.backup, Icons.backup_outlined, 'Backup & Restore'),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4, bottom: 12),
-                    child: Center(child: _LogoutButton(controller: controller, compact: compact)),
-                  ),
-                ],
-              );
-            },
+                ),
+              ),
+            ),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(_glassInset, _glassInset, 0, _glassInset),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final compact = constraints.maxWidth - _sidebarTrailingSpace < 226;
+                final toggle = IconButton(
+                  tooltip: _collapsed ? 'Expand sidebar' : 'Collapse sidebar',
+                  onPressed: () => setState(() => _collapsed = !_collapsed),
+                  style: IconButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    backgroundColor: const Color(0x30669BBC),
+                    minimumSize: const Size(30, 30),
+                    fixedSize: const Size(30, 30),
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon: Icon(_collapsed ? Icons.chevron_right : Icons.chevron_left, size: 19),
+                );
+                final logo = ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: Image.asset('assets/ncsc-logo.png', width: compact ? 40 : 44, height: compact ? 40 : 44, fit: BoxFit.contain),
+                );
+                Widget nav(AppPage page, IconData icon, String label) => _NavButton(
+                  controller: controller, page: page, icon: icon, label: label, compact: compact,
+                );
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(compact ? 6 : 12, 14, _sidebarTrailingSpace + (compact ? 6 : 10), 14),
+                      child: compact
+                        ? Column(children: [logo, const SizedBox(height: 10), toggle])
+                        : Row(children: [
+                            logo,
+                            const SizedBox(width: 9),
+                            const Expanded(
+                              child: Text(
+                                'National Commission of Senior Citizens\nRegion I',
+                                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.25, color: Colors.white),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            toggle,
+                          ]),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 12, right: 12 + _sidebarTrailingSpace),
+                      child: Divider(height: 1, thickness: 1, color: Color(0x40FFFFFF)),
+                    ),
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.only(top: 12, bottom: 8),
+                        children: [
+                          nav(AppPage.dashboard, Icons.space_dashboard_outlined, 'Dashboard'),
+                          nav(AppPage.inventory, Icons.inventory_2_outlined, 'Inventory'),
+                          nav(AppPage.purchases, Icons.shopping_bag_outlined, 'Purchases'),
+                          nav(AppPage.issuances, Icons.outbox_outlined, 'Issuances'),
+                          nav(AppPage.rpci, Icons.fact_check_outlined, 'RPCI'),
+                          nav(AppPage.reports, Icons.description_outlined, 'Reports'),
+                        ],
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 12, right: 12 + _sidebarTrailingSpace),
+                      child: Divider(height: 1, thickness: 1, color: Color(0x40FFFFFF)),
+                    ),
+                    const SizedBox(height: 8),
+                    nav(AppPage.backup, Icons.backup_outlined, 'Backup & Restore'),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4, bottom: 12, right: _sidebarTrailingSpace),
+                      child: Center(child: _LogoutButton(controller: controller, compact: compact)),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+/// Draw a single white tab across the glass rim and the gap. Only the
+/// selected navigation row bridges the two independently rounded panels.
+class _ActiveNavPainter extends CustomPainter {
+  const _ActiveNavPainter({required this.compact});
+
+  final bool compact;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final left = compact
+        ? ((w - _sidebarTrailingSpace - 42) / 2).clamp(0.0, w).toDouble()
+        : 0.0;
+    const inset = 6.0;
+    final radius = (h - inset * 2) / 2;
+    final path = Path()
+      ..moveTo(w, 0)
+      ..quadraticBezierTo(w, inset, w - inset, inset)
+      ..lineTo(left + radius, inset)
+      ..quadraticBezierTo(left, inset, left, h / 2)
+      ..quadraticBezierTo(left, h - inset, left + radius, h - inset)
+      ..lineTo(w - inset, h - inset)
+      ..quadraticBezierTo(w, h - inset, w, h)
+      ..close();
+    canvas.drawPath(path, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ActiveNavPainter oldDelegate) =>
+      oldDelegate.compact != compact;
 }
 
 class _NavButton extends StatelessWidget {
@@ -289,7 +337,7 @@ class _NavButton extends StatelessWidget {
     final selected = controller.page == page;
     final foreground = selected ? navy : Colors.white;
     final button = Material(
-      color: selected ? Colors.white : Colors.transparent,
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -321,17 +369,17 @@ class _NavButton extends StatelessWidget {
         ),
       ),
     );
-    if (compact) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Center(
-          child: Tooltip(message: label, child: SizedBox(width: 42, child: button)),
-        ),
-      );
-    }
+    final content = Padding(
+      padding: EdgeInsets.fromLTRB(0, 6, _sidebarTrailingSpace + (compact ? 0 : 8), 6),
+      child: compact
+        ? Center(child: Tooltip(message: label, child: SizedBox(width: 42, child: button)))
+        : button,
+    );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      child: button,
+      padding: EdgeInsets.only(left: compact ? 0 : 8),
+      child: selected
+        ? CustomPaint(painter: _ActiveNavPainter(compact: compact), child: content)
+        : content,
     );
   }
 }
