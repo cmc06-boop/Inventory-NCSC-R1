@@ -70,7 +70,12 @@ class _ReportsPageState extends State<ReportsPage> {
         error = exception.message;
       }
     } else if (!stock && selectedCount != null) {
-      report = selectedCount;
+      // Preserve the historical count, but use the current report configuration
+      // for both the live preview and the exported document.
+      report = {
+        ...selectedCount,
+        'settings': state.settings.toJson(),
+      };
     }
 
     final selectedReport = report;
