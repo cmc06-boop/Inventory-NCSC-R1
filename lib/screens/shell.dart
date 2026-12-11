@@ -147,16 +147,9 @@ class _GlassWorkspace extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.all(_glassInset),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(21),
-              // The inner highlight is a border only, not a second white fill.
-              border: Border.all(color: const Color(0x40FFFFFF), width: 1),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(21),
-              child: child,
-            ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(21),
+            child: child,
           ),
         ),
       ),
