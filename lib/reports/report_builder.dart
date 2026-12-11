@@ -6,8 +6,8 @@ import '../models/inventory_models.dart';
 
 /// Turns the live records into a report snapshot.
 ///
-/// A snapshot is a plain map saved in the workspace. Downloading it later
-/// reprints that copy; it does not read the stock again, and it never changes balances.
+/// Physical quantities and the count date are saved as a snapshot. Legacy
+/// counts can be displayed using the new price basis without mutating records.
 class ReportBuilder {
   /// One active monthly count. Older saved versions remain in the audit history.
   static bool isMonthlyCount(Map<String, dynamic> report) {
@@ -22,7 +22,40 @@ class ReportBuilder {
     final matches = state.reports.where((row) =>
       isMonthlyCount(row) && row['periodStart'] == start && row['periodEnd'] == end
     ).toList()..sort((a, b) => '${b['createdAt']}'.compareTo('${a['createdAt']}'));
-    return matches.isEmpty ? null : matches.first;
+    return matches.isEmpty ? null : _withLatestPurchasePrices(state, matches.first);
+  }
+
+  // Existing snapshots made under the previous weighted-average method
+  // use the latest valid purchase on or before their original count date.
+  // Keep saved quantities and the source snapshot intact. If the original
+  // purchase is no longer available, retain the recorded value.
+  static Map<String, dynamic> _withLatestPurchasePrices(InventoryState state, Map<String, dynamic> report) {
+    if (report['priceBasis'] == 'latestPurchase') return report;
+    final asOf = '${report['asOf'] ?? ''}';
+    if (parseIsoDate(asOf) == null) return report;
+    final latest = <String, double>{};
+    for (final movement in InventoryEngine.movements(state)) {
+      if (movement.date.compareTo(asOf) > 0) break;
+      if (movement.kind == 'purchase' && movement.unitCost != null) {
+        latest[movement.itemId] = movement.unitCost!;
+      }
+    }
+    final rows = (report['rows'] as List).map((entry) {
+      final row = Map<String, dynamic>.from(entry as Map);
+      var id = '${row['itemId'] ?? ''}';
+      if (id.isEmpty) {
+        final matches = state.items.where((item) => item.stockNo == row['stockNo']).toList();
+        if (matches.length == 1) id = matches.first.id;
+      }
+      final price = latest[id];
+      if (price != null) {
+        row['unitValue'] = price;
+        final delta = row['delta'];
+        row['varianceValue'] = delta is num ? delta * price : null;
+      }
+      return row;
+    }).toList();
+    return {...report, 'rows': rows};
   }
 
   static Map<String, dynamic> correctMonthlyCount(
@@ -52,6 +85,7 @@ class ReportBuilder {
       'id': InventoryEngine.uid('report'),
       'createdAt': DateTime.now().toUtc().toIso8601String(),
       'previousCountId': previous['id'],
+      'priceBasis': 'latestPurchase',
       'rows': rows,
     };
   }
@@ -119,6 +153,7 @@ class ReportBuilder {
       'periodStart': month['start'],
       'periodEnd': month['end'],
       'verified': verify,
+      'priceBasis': 'latestPurchase',
       'countedBy': verify ? countedBy.trim() : '',
       'settings': state.settings.toJson(),
       'rows': rows,

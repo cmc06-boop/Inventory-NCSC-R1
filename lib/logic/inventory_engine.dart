@@ -261,6 +261,7 @@ class InventoryEngine {
       if (balance == null) continue;
       if (movement.kind == 'purchase') {
         final incoming = movement.unitCost ?? 0;
+        balance.latestPurchaseCost = incoming;
         final nextQty = balance.qty + movement.qty;
         balance.cost = nextQty == 0 ? incoming : ((balance.qty * balance.cost) + (movement.qty * incoming)) / nextQty;
         balance.qty = nextQty;
@@ -637,8 +638,8 @@ class InventoryEngine {
         {
           'item': item,
           'book': stock[item.id]!.qty,
-          'unitValue': stock[item.id]!.cost,
-          'value': stock[item.id]!.value,
+          'unitValue': stock[item.id]!.latestPurchaseCost,
+          'value': stock[item.id]!.qty * stock[item.id]!.latestPurchaseCost,
         },
     ];
   }

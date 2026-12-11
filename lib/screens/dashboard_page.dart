@@ -45,7 +45,7 @@ class DashboardPage extends StatelessWidget {
               runSpacing: 12,
               children: [
                 SizedBox(width: width, child: _Stat(label: 'Supply items', value: '${state.items.length}', foot: 'Registered supply types', icon: Icons.inventory_2_outlined)),
-                SizedBox(width: width, child: _Stat(label: 'Stock value', value: money(value), foot: 'Current inventory value', icon: Icons.payments_outlined)),
+                SizedBox(width: width, child: _Stat(label: 'Stock value', value: money(value), foot: 'Weighted-average stock value', icon: Icons.payments_outlined)),
                 SizedBox(width: width, child: _Stat(label: 'Low stock', value: '$lowStock', foot: 'At or below re-order point', icon: Icons.warning_amber_rounded, tint: lowStock > 0 ? const Color(0xFFB54708) : navy)),
                 SizedBox(width: width, child: _Stat(label: 'Out of stock', value: '$outOfStock', foot: 'No remaining stock', icon: Icons.inventory_2_outlined, tint: outOfStock > 0 ? signal : navy)),
               ],

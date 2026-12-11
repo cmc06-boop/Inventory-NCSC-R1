@@ -42,7 +42,7 @@ class _PurchasesPageState extends State<PurchasesPage> {
       children: [
         PageHeading(
           title: 'Purchases',
-          subtitle: 'Record supplies received. Unit cost updates the weighted average.',
+          subtitle: 'Record supplies received at the actual supplier price.',
           actions: [
             FilledButton.icon(onPressed: () => showPurchaseForm(context, widget.controller, null), icon: const Icon(Icons.add), label: const Text('Record purchase')),
           ],

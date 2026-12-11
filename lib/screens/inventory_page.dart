@@ -97,7 +97,7 @@ class _InventoryPageState extends State<InventoryPage> {
                     DataColumn(label: Text('Category')),
                     DataColumn(label: Text('Description')),
                     DataColumn(label: Text('Balance'), numeric: true),
-                    DataColumn(label: Text('Unit cost'), numeric: true),
+                    DataColumn(label: Text('Latest unit cost'), numeric: true),
                     DataColumn(label: Text('Status')),
                   ],
                   rows: [
@@ -109,7 +109,7 @@ class _InventoryPageState extends State<InventoryPage> {
                           DataCell(Text(item.article)),
                           DataCell(Text(item.description)),
                           DataCell(Text('${balances[item.id]!.qty} ${item.unit}')),
-                          DataCell(Text(money(balances[item.id]!.cost))),
+                          DataCell(Text(money(balances[item.id]!.latestPurchaseCost))),
                           DataCell(StatusPill(label: InventoryEngine.stockStatus(item, balances[item.id]!))),
                         ],
                       ),
@@ -144,7 +144,7 @@ Future<void> showItemDetail(BuildContext context, InventoryController controller
             children: [
               StatusPill(label: InventoryEngine.stockStatus(item, balance)),
               Text('Re-order at ${item.reorder} ${item.unit}'),
-              Text('Average cost ${money(balance.cost)}'),
+              Text('Latest purchase cost ${money(balance.latestPurchaseCost)}'),
             ],
           ),
           const SizedBox(height: 16),

@@ -383,10 +383,12 @@ class OrgSettings {
 }
 
 class StockBalance {
-  StockBalance({required this.qty, required this.cost});
+  StockBalance({required this.qty, required this.cost, this.latestPurchaseCost = 0});
 
   int qty;
+  // Moving weighted average remains the basis of the dashboard valuation.
   double cost;
+  double latestPurchaseCost;
   double get value => qty * cost;
 }
 
