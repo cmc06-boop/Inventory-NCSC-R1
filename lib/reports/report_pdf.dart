@@ -12,7 +12,8 @@ import '../format.dart';
 class ReportPdf {
   static Future<List<int>> build(Map<String, dynamic> report) async {
     final regular = pw.Font.ttf(await rootBundle.load('assets/fonts/DejaVuSans.ttf'));
-    final theme = pw.ThemeData.withFont(base: pw.Font.times(), bold: pw.Font.timesBold(), fontFallback: [regular]);
+    final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/DejaVuSans-Bold.ttf'));
+    final theme = pw.ThemeData.withFont(base: regular, bold: bold);
     final document = pw.Document(theme: theme);
     if (report['kind'] == 'stock') {
       _stock(document, report, theme);
