@@ -84,9 +84,10 @@ class _InventoryShellState extends State<InventoryShell> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _Sidebar(controller: controller),
+              const SizedBox(width: 10),
               Expanded(
                 child: ClipRRect(
-                  borderRadius: const BorderRadius.horizontal(right: Radius.circular(22)),
+                  borderRadius: BorderRadius.circular(22),
                   child: ColoredBox(
                     color: Colors.white,
                     child: PageHeaderActions(
@@ -165,7 +166,7 @@ class _SidebarState extends State<_Sidebar> {
       // A light-catching glass rim. No BackdropFilter or shader blur is
       // needed, keeping this decoration inexpensive on an office laptop.
       decoration: BoxDecoration(
-        borderRadius: const BorderRadius.horizontal(left: Radius.circular(26)),
+        borderRadius: BorderRadius.circular(26),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -178,10 +179,10 @@ class _SidebarState extends State<_Sidebar> {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(5, 5, 0, 5),
+        padding: const EdgeInsets.all(5),
         child: DecoratedBox(
           decoration: const BoxDecoration(
-            borderRadius: BorderRadius.horizontal(left: Radius.circular(21)),
+            borderRadius: BorderRadius.all(Radius.circular(21)),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -271,31 +272,6 @@ class _SidebarState extends State<_Sidebar> {
   }
 }
 
-/// White active tab with inverted curves at its right edge, visually joining
-/// the main white workspace. Paint only the active tab, not the entire shell.
-class _ActiveNavPainter extends CustomPainter {
-  const _ActiveNavPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final path = Path()
-      ..moveTo(w, 0)
-      ..quadraticBezierTo(w, 8, w - 8, 8)
-      ..lineTo(20, 8)
-      ..quadraticBezierTo(0, 8, 0, h / 2)
-      ..quadraticBezierTo(0, h - 8, 20, h - 8)
-      ..lineTo(w - 8, h - 8)
-      ..quadraticBezierTo(w, h - 8, w, h)
-      ..close();
-    canvas.drawPath(path, Paint()..color = Colors.white);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ActiveNavPainter oldDelegate) => false;
-}
-
 class _NavButton extends StatelessWidget {
   const _NavButton({
     required this.controller, required this.page, required this.icon,
@@ -313,7 +289,7 @@ class _NavButton extends StatelessWidget {
     final selected = controller.page == page;
     final foreground = selected ? navy : Colors.white;
     final button = Material(
-      color: compact && selected ? Colors.white : Colors.transparent,
+      color: selected ? Colors.white : Colors.transparent,
       borderRadius: BorderRadius.circular(22),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
@@ -326,7 +302,7 @@ class _NavButton extends StatelessWidget {
           }
         },
         child: SizedBox(
-          height: compact ? 42 : 56,
+          height: compact ? 42 : 44,
           child: Row(
             mainAxisAlignment: compact ? MainAxisAlignment.center : MainAxisAlignment.start,
             children: [
@@ -354,10 +330,8 @@ class _NavButton extends StatelessWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.only(left: 8),
-      child: selected
-        ? CustomPaint(painter: const _ActiveNavPainter(), child: button)
-        : Padding(padding: const EdgeInsets.only(right: 8), child: button),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      child: button,
     );
   }
 }
