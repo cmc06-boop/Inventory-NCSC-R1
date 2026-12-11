@@ -167,9 +167,7 @@ class _CountForm extends StatefulWidget {
 
 class _CountFormState extends State<_CountForm> {
   late final List<_CountLine> lines;
-  final countedBy = TextEditingController();
   final search = TextEditingController();
-  bool confirmed = false;
   bool busy = false;
   String error = '';
 
@@ -185,7 +183,6 @@ class _CountFormState extends State<_CountForm> {
   @override
   void dispose() {
     for (final line in lines) { line.dispose(); }
-    countedBy.dispose();
     search.dispose();
     super.dispose();
   }
@@ -194,10 +191,6 @@ class _CountFormState extends State<_CountForm> {
   Widget build(BuildContext context) {
     final query = search.text.trim().toLowerCase();
     final visible = lines.where((line) => '${line.item.description} ${line.item.stockNo}'.toLowerCase().contains(query));
-    final tally = lines.where((line) => line.count == line.book).length;
-    final shortage = lines.where((line) => line.count != null && line.count! < line.book).length;
-    final overage = lines.where((line) => line.count != null && line.count! > line.book).length;
-    final uncounted = lines.where((line) => line.count == null).length;
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -231,7 +224,7 @@ class _CountFormState extends State<_CountForm> {
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       decoration: const InputDecoration(hintText: 'Count', isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8)),
-                      onChanged: (_) => setState(() => confirmed = false),
+                      onChanged: (_) => setState(() {}),
                     ))),
                     DataCell(Text(
                       line.count == null ? 'Not counted' : line.count == line.book ? 'Tally' : line.count! < line.book ? 'Shortage: ${line.book - line.count!}' : 'Overage: ${line.count! - line.book}',
@@ -246,24 +239,6 @@ class _CountFormState extends State<_CountForm> {
               ],
             ),
             const SizedBox(height: 14),
-            Wrap(
-              spacing: 18,
-              runSpacing: 10,
-              children: [
-                Text('Tally: $tally', style: const TextStyle(color: Color(0xFF067647), fontWeight: FontWeight.w700)),
-                Text('Shortage: $shortage', style: const TextStyle(color: signal, fontWeight: FontWeight.w700)),
-                Text('Overage: $overage', style: const TextStyle(color: Color(0xFFB54708), fontWeight: FontWeight.w700)),
-                Text('Not counted: $uncounted', style: const TextStyle(color: muted, fontWeight: FontWeight.w700)),
-              ],
-            ),
-            const SizedBox(height: 14),
-            TextField(controller: countedBy, enabled: !busy, decoration: const InputDecoration(labelText: 'Counted by')),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              value: confirmed,
-              onChanged: busy ? null : (value) => setState(() => confirmed = value ?? false),
-              title: Text('I confirm the quantities were physically counted on ${formatDate(widget.period['asOf'] as String)}.'),
-            ),
             if (error.isNotEmpty) Text(error, style: const TextStyle(color: signal)),
             Align(
               alignment: Alignment.centerRight,
@@ -287,9 +262,10 @@ class _CountFormState extends State<_CountForm> {
         verify: true,
         counts: {for (final line in lines) line.item.id: line.actual.text},
         notes: {for (final line in lines) line.item.id: line.remarks.text},
-        countedBy: countedBy.text,
-        confirmed: confirmed,
+        requireCounterName: false,
+        confirmed: true,
       );
+      report['recordedBy'] = current.account.name;
       setState(() { busy = true; error = ''; });
       widget.onBusy(true);
       final saved = await widget.controller.savePhysicalCount(report);

@@ -164,7 +164,7 @@ class _ReportsPageState extends State<ReportsPage> {
                     _option<String>('Saved Physical Count', selectedCountId, [
                       const DropdownMenuItem(value: '', child: Text('Select saved count')),
                       for (final count in counts)
-                        DropdownMenuItem(value: count['id'] as String, child: Text('${formatDate('${count['asOf']}')} · ${count['countedBy']} · ${formatTimestamp('${count['createdAt']}')}', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: count['id'] as String, child: Text('${formatDate('${count['asOf']}')} · ${(count['countedBy'] ?? '').toString().trim().isNotEmpty ? count['countedBy'] : (count['recordedBy'] ?? 'Counter not specified')} · ${formatTimestamp('${count['createdAt']}')}', overflow: TextOverflow.ellipsis)),
                     ], (value) => setState(() => countId = value ?? '')),
                     if (counts.isEmpty) ...[
                       const SizedBox(height: 10),

@@ -17,13 +17,14 @@ class ReportBuilder {
     Map<String, String> notes = const {},
     String countedBy = '',
     bool confirmed = false,
+    bool requireCounterName = true,
   }) {
     final asOf = month['asOf'] as String;
     final source = InventoryEngine.rpciRows(state, asOf);
     if (source.isEmpty) {
       throw InventoryException('No purchased items are available for this report.');
     }
-    if (verify && (!confirmed || countedBy.trim().isEmpty)) {
+    if (verify && (!confirmed || (requireCounterName && countedBy.trim().isEmpty))) {
       throw InventoryException('Enter who performed the count and confirm the actual quantities.');
     }
 
