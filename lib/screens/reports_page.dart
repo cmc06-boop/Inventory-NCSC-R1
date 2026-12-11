@@ -53,7 +53,7 @@ class _ReportsPageState extends State<ReportsPage> {
     final end = isoDate(DateTime(selectedYear, selectedMonth + 1, 0));
     final selectedCount = ReportBuilder.monthlyCount(state, start, end);
 
-    final offices = state.offices;
+    final offices = state.offices.where((office) => !InventoryEngine.isRetiredDefaultOffice(office)).toList();
     final selectedOffice = offices.any((office) => office.id == officeId) ? officeId : '';
     final released = state.issuances.where((row) => row.active).map((row) => row.requestId).toSet();
     final requests = state.requests.where((request) => request.active && released.contains(request.id) && (selectedOffice.isEmpty || request.officeId == selectedOffice)).toList()

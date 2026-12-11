@@ -26,8 +26,10 @@ class _IssuancesPageState extends State<IssuancesPage> {
   @override
   Widget build(BuildContext context) {
     final state = widget.controller.state!;
+    final offices = state.offices.where((office) => !InventoryEngine.isRetiredDefaultOffice(office)).toList();
+    final selectedOffice = offices.any((office) => office.id == officeId) ? officeId : '';
     final rows = state.requests.where((request) {
-      if (officeId.isNotEmpty && request.officeId != officeId) return false;
+      if (selectedOffice.isNotEmpty && request.officeId != selectedOffice) return false;
       final office = InventoryEngine.officeName(state, request.officeId);
       final current = InventoryEngine.requestStatus(state, request);
       if (status != 'All' && current != status) return false;
@@ -62,11 +64,11 @@ class _IssuancesPageState extends State<IssuancesPage> {
               }),
             ),
             FilterMenu<String>(
-              value: officeId,
+              value: selectedOffice,
               width: 150,
               items: [
                 const DropdownMenuItem(value: '', child: Text('All offices')),
-                for (final office in state.offices) DropdownMenuItem(value: office.id, child: Text(office.code)),
+                for (final office in offices) DropdownMenuItem(value: office.id, child: Text(office.code)),
               ],
               onChanged: (value) => setState(() {
                 officeId = value ?? '';
