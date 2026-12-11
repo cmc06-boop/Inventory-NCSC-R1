@@ -20,6 +20,7 @@ class _InventoryPageState extends State<InventoryPage> {
   String query = '';
   String article = '';
   String status = 'All';
+  bool gridView = true;
 
 
   @override
@@ -86,36 +87,86 @@ class _InventoryPageState extends State<InventoryPage> {
           ],
         ),
         const SizedBox(height: 14),
-        Panel(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
-          child: items.isEmpty
-              ? const EmptyNote('No supply items match this search.')
-              : dataTable(
-                  context,
-                  columns: const [
-                    DataColumn(label: Text('Stock no.')),
-                    DataColumn(label: Text('Category')),
-                    DataColumn(label: Text('Description')),
-                    DataColumn(label: Text('Balance'), numeric: true),
-                    DataColumn(label: Text('Latest unit cost'), numeric: true),
-                    DataColumn(label: Text('Status')),
-                  ],
-                  rows: [
-                    for (final item in items)
-                      DataRow(
-                        onSelectChanged: (_) => _showItem(context, item.id),
-                        cells: [
-                          DataCell(Text(item.stockNo, style: const TextStyle(fontWeight: FontWeight.w700))),
-                          DataCell(Text(item.article)),
-                          DataCell(Text(item.description)),
-                          DataCell(Text('${balances[item.id]!.qty} ${item.unit}')),
-                          DataCell(Text(money(balances[item.id]!.latestPurchaseCost))),
-                          DataCell(StatusPill(label: InventoryEngine.stockStatus(item, balances[item.id]!))),
-                        ],
-                      ),
-                  ],
-                ),
+        Row(
+          children: [
+            Expanded(child: Text('${items.length} supply items', style: const TextStyle(fontWeight: FontWeight.w700, color: navy))),
+            IconButton(
+              tooltip: 'Grid view',
+              onPressed: () => setState(() => gridView = true),
+              style: IconButton.styleFrom(backgroundColor: gridView ? navy : Colors.white, foregroundColor: gridView ? Colors.white : navy),
+              icon: const Icon(Icons.grid_view_rounded),
+            ),
+            const SizedBox(width: 6),
+            IconButton(
+              tooltip: 'List view',
+              onPressed: () => setState(() => gridView = false),
+              style: IconButton.styleFrom(backgroundColor: gridView ? Colors.white : navy, foregroundColor: gridView ? navy : Colors.white),
+              icon: const Icon(Icons.view_list_outlined),
+            ),
+          ],
         ),
+        const SizedBox(height: 10),
+        if (items.isEmpty)
+          const Panel(child: EmptyNote('No supply items match this search.'))
+        else if (gridView)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = (constraints.maxWidth / 200).floor().clamp(1, 6).toInt();
+              return GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: items.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  mainAxisExtent: 252,
+                ),
+                itemBuilder: (context, index) {
+                  final item = items[index];
+                  final balance = balances[item.id]!;
+                  return _InventoryCard(
+                    item: item,
+                    quantity: balance.qty,
+                    unitCost: balance.latestPurchaseCost,
+                    stockStatus: InventoryEngine.stockStatus(item, balance),
+                    onTap: () => _showItem(context, item.id),
+                  );
+                },
+              );
+            },
+          )
+        else
+          Panel(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+            child: items.isEmpty
+                ? const EmptyNote('No supply items match this search.')
+                : dataTable(
+                    context,
+                    columns: const [
+                      DataColumn(label: Text('Stock no.')),
+                      DataColumn(label: Text('Category')),
+                      DataColumn(label: Text('Description')),
+                      DataColumn(label: Text('Balance'), numeric: true),
+                      DataColumn(label: Text('Latest unit cost'), numeric: true),
+                      DataColumn(label: Text('Status')),
+                    ],
+                    rows: [
+                      for (final item in items)
+                        DataRow(
+                          onSelectChanged: (_) => _showItem(context, item.id),
+                          cells: [
+                            DataCell(Text(item.stockNo, style: const TextStyle(fontWeight: FontWeight.w700))),
+                            DataCell(Text(item.article)),
+                            DataCell(Text(item.description)),
+                            DataCell(Text('${balances[item.id]!.qty} ${item.unit}')),
+                            DataCell(Text(money(balances[item.id]!.latestPurchaseCost))),
+                            DataCell(StatusPill(label: InventoryEngine.stockStatus(item, balances[item.id]!))),
+                          ],
+                        ),
+                    ],
+                  ),
+          ),
       ],
     );
   }
@@ -123,6 +174,110 @@ class _InventoryPageState extends State<InventoryPage> {
   Future<void> _editItem(BuildContext context, String? id) => showItemForm(context, widget.controller, id);
 
   Future<void> _showItem(BuildContext context, String id) => showItemDetail(context, widget.controller, id);
+}
+
+/// Representative photos are optional, bundled assets; the stock number,
+/// balances, and prices always come from the inventory database.
+class _InventoryCard extends StatelessWidget {
+  const _InventoryCard({
+    required this.item, required this.quantity, required this.unitCost,
+    required this.stockStatus, required this.onTap,
+  });
+
+  final SupplyItem item;
+  final int quantity;
+  final double unitCost;
+  final String stockStatus;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        hoverColor: const Color(0x12669BBC),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Center(child: _SupplyPhoto(item: item)),
+              ),
+              const SizedBox(height: 8),
+              Tooltip(
+                message: item.description,
+                child: Text(item.description,
+                  maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: ink, fontSize: 14, fontWeight: FontWeight.w700, height: 1.2),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text('Stock no. ${item.stockNo}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 12)),
+              const SizedBox(height: 8),
+              Text(money(unitCost), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 5),
+              Text('$quantity ${item.unit} on hand', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 12)),
+              const SizedBox(height: 6),
+              Align(alignment: Alignment.centerLeft, child: StatusPill(label: stockStatus)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SupplyPhoto extends StatelessWidget {
+  const _SupplyPhoto({required this.item});
+  final SupplyItem item;
+
+  // Match descriptions before stock numbers: the reference workbook has
+  // reused stock codes, so a code alone is not a safe image identifier.
+  String? get _photoKey {
+    final name = item.description.toLowerCase();
+    if (name.contains('ncsc') || name.contains('osca')) return null;
+    if (name.contains('binder clip')) return 'binder_clip';
+    if (name.contains('paper clip')) return 'paperclips';
+    if (name.contains('aaa') && name.contains('batter')) return 'aaa';
+    if (name.contains('spiral') || name.contains('notebook') || name.contains('steno')) return 'notebook';
+    if (name.contains('sticky') || name.contains('stick on')) return 'sticky_notes';
+    if (name.contains('envelope') && !name.contains('plastic')) return 'envelope';
+    if (name.contains('glue stick') || name.contains('gluestick')) return 'glue_stick';
+    if (name.contains('highlighter') || name.contains('highligther')) return 'highlighter';
+    if (name.contains('tape dispenser')) return 'tape_dispenser';
+    if (name.contains('pencil')) return 'pencil';
+    if (name.contains('mug')) return 'mug';
+    if ((name.contains('ballpen') || name.contains('ballpoint') || name.contains('ball pen')) && (name.contains('blu') || item.stockNo.toUpperCase() == 'P-025A')) return 'blue_ballpen';
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final key = _photoKey;
+    final fallback = Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.inventory_2_outlined, size: 38, color: tide),
+        const SizedBox(height: 5),
+        const Text('No photo', style: TextStyle(color: muted, fontSize: 11)),
+      ],
+    );
+    if (key == null) return fallback;
+    return Tooltip(
+      message: 'Representative reference photo (not a verified office item photo)',
+      child: Image.asset(
+        'assets/inventory_photos/$key.jpg',
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, __, ___) => fallback,
+      ),
+    );
+  }
 }
 
 Future<void> showItemDetail(BuildContext context, InventoryController controller, String id) {
