@@ -13,7 +13,10 @@ class ReportPdf {
   static Future<List<int>> build(Map<String, dynamic> report) async {
     final regular = pw.Font.ttf(await rootBundle.load('assets/fonts/DejaVuSans.ttf'));
     final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/DejaVuSans-Bold.ttf'));
-    final theme = pw.ThemeData.withFont(base: regular, bold: bold);
+    final italic = report['kind'] == 'rpci'
+        ? pw.Font.ttf(await rootBundle.load('assets/fonts/Carlito-Italic.ttf'))
+        : regular;
+    final theme = pw.ThemeData.withFont(base: regular, bold: bold, italic: italic);
     final document = pw.Document(theme: theme);
     if (report['kind'] == 'stock') {
       _stock(document, report, theme);
@@ -52,9 +55,20 @@ class ReportPdf {
           pw.SizedBox(height: 3),
           pw.Center(child: pw.Text('As at ${asOf.isEmpty ? '________________' : asOf}', style: const pw.TextStyle(fontSize: 8.5))),
           pw.SizedBox(height: 8),
-          pw.Text('Fund Cluster :  ${_text(settings['fundCluster'])}', style: const pw.TextStyle(fontSize: 9)),
+          pw.RichText(
+            text: pw.TextSpan(
+              style: const pw.TextStyle(fontSize: 9),
+              children: [
+                const pw.TextSpan(text: 'Fund Cluster :  '),
+                pw.TextSpan(
+                  text: _blank(settings['fundCluster']),
+                  style: const pw.TextStyle(decoration: pw.TextDecoration.underline),
+                ),
+              ],
+            ),
+          ),
           pw.SizedBox(height: 6),
-          pw.Text(_accountability(settings), style: const pw.TextStyle(fontSize: 8)),
+          _accountability(settings),
           pw.SizedBox(height: 8),
           _rpciTable(rows, verified),
           pw.SizedBox(height: 10),
@@ -355,12 +369,31 @@ class ReportPdf {
     );
   }
 
-  static String _accountability(Map<String, dynamic> settings) {
+  static pw.Widget _accountability(Map<String, dynamic> settings) {
     final officer = _blank(settings['accountableOfficer']);
     final designation = _blank(settings['designation']);
     final entity = _blank(settings['entity']);
     final assumption = (settings['assumptionDate'] as String?)?.isNotEmpty == true ? _formDate(settings['assumptionDate'] as String) : '____________________';
-    return 'For which $officer, $designation, $entity is accountable, having assumed such accountability on $assumption.';
+    const valueStyle = pw.TextStyle(
+      fontStyle: pw.FontStyle.italic,
+      decoration: pw.TextDecoration.underline,
+    );
+    return pw.RichText(
+      text: pw.TextSpan(
+        style: const pw.TextStyle(fontSize: 8),
+        children: [
+          const pw.TextSpan(text: 'For which '),
+          pw.TextSpan(text: officer, style: valueStyle),
+          const pw.TextSpan(text: ', '),
+          pw.TextSpan(text: designation, style: valueStyle),
+          const pw.TextSpan(text: ', '),
+          pw.TextSpan(text: entity, style: valueStyle),
+          const pw.TextSpan(text: ' is accountable, having assumed such accountability on '),
+          pw.TextSpan(text: assumption, style: valueStyle),
+          const pw.TextSpan(text: '.'),
+        ],
+      ),
+    );
   }
 
   static String _formDate(String iso) {
