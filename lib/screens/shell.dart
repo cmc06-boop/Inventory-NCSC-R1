@@ -570,9 +570,12 @@ class _HeaderAction extends StatelessWidget {
       tooltip: tooltip,
       onPressed: () => _openManagementDialog(context, controller, page),
       style: IconButton.styleFrom(
-        backgroundColor: Colors.transparent,
+        backgroundColor: Colors.white,
         foregroundColor: navy,
         minimumSize: const Size(40, 40),
+        fixedSize: const Size(40, 40),
+        padding: EdgeInsets.zero,
+        shape: const CircleBorder(),
       ),
       icon: Icon(icon, size: 22),
     );
