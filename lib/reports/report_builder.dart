@@ -9,6 +9,53 @@ import '../models/inventory_models.dart';
 /// A snapshot is a plain map saved in the workspace. Downloading it later
 /// reprints that copy; it does not read the stock again, and it never changes balances.
 class ReportBuilder {
+  /// One active monthly count. Older saved versions remain in the audit history.
+  static bool isMonthlyCount(Map<String, dynamic> report) {
+    if (report['kind'] != 'rpci' || report['verified'] != true) return false;
+    final start = parseIsoDate('${report['periodStart'] ?? ''}');
+    final end = parseIsoDate('${report['periodEnd'] ?? ''}');
+    return start != null && end != null && start.day == 1 &&
+        isoDate(DateTime(start.year, start.month + 1, 0)) == isoDate(end);
+  }
+
+  static Map<String, dynamic>? monthlyCount(InventoryState state, String start, String end) {
+    final matches = state.reports.where((row) =>
+      isMonthlyCount(row) && row['periodStart'] == start && row['periodEnd'] == end
+    ).toList()..sort((a, b) => '${b['createdAt']}'.compareTo('${a['createdAt']}'));
+    return matches.isEmpty ? null : matches.first;
+  }
+
+  static Map<String, dynamic> correctMonthlyCount(
+    Map<String, dynamic> previous,
+    List<String> counts,
+    List<String> notes,
+  ) {
+    final rows = (previous['rows'] as List).map((row) => Map<String, dynamic>.from(row as Map)).toList();
+    if (rows.length != counts.length || rows.length != notes.length) {
+      throw InventoryException('The saved physical count could not be loaded completely.');
+    }
+    for (var i = 0; i < rows.length; i++) {
+      final actual = int.tryParse(counts[i].trim());
+      if (actual == null || actual < 0 || actual > 10000000) {
+        throw InventoryException('Enter an actual whole-number count for every listed item. Zero is a valid count.');
+      }
+      final row = rows[i];
+      final delta = actual - (row['book'] as num).toInt();
+      final status = delta == 0 ? 'Count matched' : delta < 0 ? 'Shortage' : 'Overage';
+      row['actual'] = actual;
+      row['delta'] = delta;
+      row['varianceValue'] = delta * (row['unitValue'] as num);
+      row['remarks'] = notes[i].trim().isEmpty ? status : '$status: ${notes[i].trim()}';
+    }
+    return {
+      ...previous,
+      'id': InventoryEngine.uid('report'),
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
+      'previousCountId': previous['id'],
+      'rows': rows,
+    };
+  }
+
   static Map<String, dynamic> rpci(
     InventoryState state,
     Map<String, dynamic> month, {

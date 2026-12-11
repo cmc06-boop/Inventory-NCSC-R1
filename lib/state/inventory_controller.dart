@@ -114,7 +114,7 @@ class InventoryController extends ChangeNotifier {
     if (current == null || session == null) return false;
     final next = InventoryState.fromJson(current.toJson());
     next.reports.insert(0, report);
-    InventoryEngine.addAudit(next, 'Physical count saved', '${report['title']} · ${report['asOf']}');
+    InventoryEngine.addAudit(next, report['previousCountId'] == null ? 'Physical count saved' : 'Physical count corrected', '${report['title']} · ${report['asOf']}');
     try {
       await _repository.save(next);
     } catch (error) {

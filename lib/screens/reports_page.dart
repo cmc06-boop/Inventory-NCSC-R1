@@ -25,11 +25,8 @@ class ReportsPage extends StatefulWidget {
 
 class _ReportsPageState extends State<ReportsPage> {
   bool stock = true;
-  bool semiannual = false;
   int year = DateTime.now().year;
   int month = DateTime.now().month;
-  int semester = DateTime.now().month <= 6 ? 1 : 2;
-  String countId = '';
   String officeId = '';
   String requestId = '';
   String itemId = '';
@@ -42,9 +39,7 @@ class _ReportsPageState extends State<ReportsPage> {
   Widget build(BuildContext context) {
     final state = widget.controller.state!;
     final now = DateTime.now();
-    final allCounts = state.reports.where((report) =>
-      report['kind'] == 'rpci' && report['verified'] == true
-    ).toList()..sort((a, b) => '${b['createdAt']}'.compareTo('${a['createdAt']}'));
+    final allCounts = state.reports.where(ReportBuilder.isMonthlyCount).toList()..sort((a, b) => '${b['createdAt']}'.compareTo('${a['createdAt']}'));
     final years = <int>{now.year};
     for (final report in allCounts) {
       final date = parseIsoDate('${report['periodStart'] ?? report['asOf'] ?? ''}');
@@ -54,15 +49,9 @@ class _ReportsPageState extends State<ReportsPage> {
     final selectedYear = years.contains(year) ? year : now.year;
     final maxMonth = selectedYear == now.year ? now.month : 12;
     final selectedMonth = month.clamp(1, maxMonth).toInt();
-    final maxSemester = maxMonth <= 6 ? 1 : 2;
-    final selectedSemester = semester.clamp(1, maxSemester).toInt();
-    final startMonth = semiannual ? (selectedSemester == 1 ? 1 : 7) : selectedMonth;
-    final endMonth = semiannual ? (selectedSemester == 1 ? 6 : 12) : selectedMonth;
-    final start = isoDate(DateTime(selectedYear, startMonth, 1));
-    final end = isoDate(DateTime(selectedYear, endMonth + 1, 0));
-    final counts = allCounts.where((report) => report['periodStart'] == start && report['periodEnd'] == end).toList();
-    final selectedCountId = counts.any((report) => report['id'] == countId) ? countId : '';
-    final selectedCount = selectedCountId.isEmpty ? null : counts.firstWhere((report) => report['id'] == selectedCountId);
+    final start = isoDate(DateTime(selectedYear, selectedMonth, 1));
+    final end = isoDate(DateTime(selectedYear, selectedMonth + 1, 0));
+    final selectedCount = ReportBuilder.monthlyCount(state, start, end);
 
     final offices = state.offices;
     final selectedOffice = offices.any((office) => office.id == officeId) ? officeId : '';
@@ -142,33 +131,16 @@ class _ReportsPageState extends State<ReportsPage> {
                       const Text('No RIS with recorded releases is available.', style: TextStyle(color: muted, fontSize: 12)),
                     ],
                   ] else ...[
-                    _option<bool>('Period', semiannual, const [
-                      DropdownMenuItem(value: false, child: Text('Monthly')),
-                      DropdownMenuItem(value: true, child: Text('Semiannual')),
-                    ], (value) => setState(() { semiannual = value ?? false; countId = ''; })),
-                    const SizedBox(height: 14),
                     _option<int>('Year', selectedYear, [
                       for (final option in sortedYears) DropdownMenuItem(value: option, child: Text('$option')),
-                    ], (value) => setState(() { year = value ?? now.year; countId = ''; })),
+                    ], (value) => setState(() => year = value ?? now.year)),
                     const SizedBox(height: 14),
-                    if (semiannual)
-                      _option<int>('Semester', selectedSemester, [
-                        const DropdownMenuItem(value: 1, child: Text('January – June')),
-                        if (maxSemester == 2) const DropdownMenuItem(value: 2, child: Text('July – December')),
-                      ], (value) => setState(() { semester = value ?? 1; countId = ''; }))
-                    else
-                      _option<int>('Month', selectedMonth, [
-                        for (var i = 1; i <= maxMonth; i++) DropdownMenuItem(value: i, child: Text(months[i - 1])),
-                      ], (value) => setState(() { month = value ?? selectedMonth; countId = ''; })),
-                    const SizedBox(height: 14),
-                    _option<String>('Saved Physical Count', selectedCountId, [
-                      const DropdownMenuItem(value: '', child: Text('Select saved count')),
-                      for (final count in counts)
-                        DropdownMenuItem(value: count['id'] as String, child: Text('${formatDate('${count['asOf']}')} · ${(count['countedBy'] ?? '').toString().trim().isNotEmpty ? count['countedBy'] : (count['recordedBy'] ?? 'Counter not specified')} · ${formatTimestamp('${count['createdAt']}')}', overflow: TextOverflow.ellipsis)),
-                    ], (value) => setState(() => countId = value ?? '')),
-                    if (counts.isEmpty) ...[
+                    _option<int>('Month', selectedMonth, [
+                      for (var i = 1; i <= maxMonth; i++) DropdownMenuItem(value: i, child: Text(months[i - 1])),
+                    ], (value) => setState(() => month = value ?? selectedMonth)),
+                    if (selectedCount == null) ...[
                       const SizedBox(height: 10),
-                      const Text('No verified physical count saved for this period.', style: TextStyle(color: muted, fontSize: 12)),
+                      const Text('No physical count saved for this month.', style: TextStyle(color: muted, fontSize: 12)),
                       Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: busy ? null : () => widget.controller.go(AppPage.rpci), child: const Text('Go to RPCI'))),
                     ],
                   ],
