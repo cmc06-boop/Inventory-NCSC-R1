@@ -179,11 +179,11 @@ class _GlassOutlinePainter extends CustomPainter {
     final span = bridgeSpan.value;
     if (span != null && !span.isEmpty) {
       final edge = sidebar ? size.width : 0.0;
-      canvas.clipRect(
-        Rect.fromLTRB(edge - 2, span.top, edge + 2, span.bottom),
-        clipOp: ClipOp.difference,
-        doAntiAlias: false,
-      );
+      final clip = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(Rect.fromLTRB(-2, -2, size.width + 2, size.height + 2))
+        ..addRect(Rect.fromLTRB(edge - 2, span.top, edge + 2, span.bottom));
+      canvas.clipPath(clip, doAntiAlias: false);
     }
     canvas.drawRRect(
       RRect.fromRectAndRadius(
