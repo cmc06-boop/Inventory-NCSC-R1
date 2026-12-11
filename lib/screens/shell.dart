@@ -143,7 +143,7 @@ class _GlassWorkspace extends StatelessWidget {
             colors: [Color(0x99FFFFFF), Color(0x55FFFFFF), Color(0x80FFFFFF)],
             stops: [0.0, 0.48, 1.0],
           ),
-          border: Border.all(color: const Color(0x88FFFFFF), width: 1.2),
+          border: Border.all(color: const Color(0x88D6EAF6), width: 1.2),
         ),
         child: Padding(
           padding: const EdgeInsets.all(_glassInset),
