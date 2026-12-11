@@ -535,45 +535,18 @@ class _ProfileAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final displayName = name.trim().isEmpty ? 'Admin' : name.trim();
-    final initial = String.fromCharCode(displayName.runes.first).toUpperCase();
-
-    return Tooltip(
-      message: 'My Account: $displayName',
-      child: TextButton(
-        onPressed: () => _openManagementDialog(context, controller, AppPage.account),
-        style: TextButton.styleFrom(
-          foregroundColor: navy,
-          backgroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          minimumSize: const Size(0, 40),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircleAvatar(
-              radius: 15,
-              backgroundColor: navy,
-              foregroundColor: Colors.white,
-              child: Text(
-                initial,
-                maxLines: 1,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-              ),
-            ),
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 140),
-              child: Text(
-                displayName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
-        ),
+    return IconButton(
+      tooltip: 'My Account: $displayName',
+      onPressed: () => _openManagementDialog(context, controller, AppPage.account),
+      style: IconButton.styleFrom(
+        foregroundColor: navy,
+        backgroundColor: Colors.white,
+        minimumSize: const Size(40, 40),
+        fixedSize: const Size(40, 40),
+        padding: EdgeInsets.zero,
+        shape: const CircleBorder(),
       ),
+      icon: const Icon(Icons.person_outline, size: 22),
     );
   }
 }
