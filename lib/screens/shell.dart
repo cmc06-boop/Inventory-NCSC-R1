@@ -74,8 +74,8 @@ class _InventoryShellState extends State<InventoryShell> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [tide, navy, Color(0xFF174C68)],
-            stops: [0.0, 0.42, 1.0],
+            colors: [tide, Color(0xFFA9C9DC), Color(0xFF7CAAC5)],
+            stops: [0.0, 0.50, 1.0],
           ),
         ),
         child: Padding(
@@ -85,61 +85,31 @@ class _InventoryShellState extends State<InventoryShell> {
             children: [
               _Sidebar(controller: controller),
               Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(22),
-                  child: DecoratedBox(
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(22)),
-                      gradient: LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [Color(0xBFFFFFFF), Color(0x70D6EAF6), Color(0xC7FFFFFF)],
-                        stops: [0.0, 0.55, 1.0],
+                child: _GlassWorkspace(
+                  child: PageHeaderActions(
+                    actions: [
+                      _HeaderAction(
+                        controller: controller,
+                        page: AppPage.settings,
+                        tooltip: 'Settings',
+                        icon: Icons.settings_outlined,
                       ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(5),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(17),
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xE6FFFFFF), Color(0xBFFFFFFF), Color(0xE0FFFFFF)],
-                            stops: [0.0, 0.55, 1.0],
-                          ),
-                          border: Border.all(color: const Color(0xB3FFFFFF), width: 1),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(17),
-                              child: PageHeaderActions(
-                                actions: [
-                                  _HeaderAction(
-                                    controller: controller,
-                                    page: AppPage.settings,
-                                    tooltip: 'Settings',
-                                    icon: Icons.settings_outlined,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  _HeaderAction(
-                                    controller: controller,
-                                    page: AppPage.account,
-                                    tooltip: 'My Account: ${state.account.name}',
-                                    icon: Icons.person_outline,
-                                  ),
-                                ],
-                                child: Theme(
-                                  data: Theme.of(context).copyWith(
-                                    dataTableTheme: Theme.of(context).dataTableTheme.copyWith(
-                                      dataRowMinHeight: 48,
-                                      dataRowMaxHeight: 64,
-                                    ),
-                                  ),
-                                  child: page,
-                                ),
-                              ),
+                      const SizedBox(width: 8),
+                      _HeaderAction(
+                        controller: controller,
+                        page: AppPage.account,
+                        tooltip: 'My Account: ${state.account.name}',
+                        icon: Icons.person_outline,
+                      ),
+                    ],
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        dataTableTheme: Theme.of(context).dataTableTheme.copyWith(
+                          dataRowMinHeight: 48,
+                          dataRowMaxHeight: 64,
                         ),
                       ),
+                      child: page,
                     ),
                   ),
                 ),
@@ -151,6 +121,47 @@ class _InventoryShellState extends State<InventoryShell> {
     );
   }
 
+}
+
+/// A single frosted surface behind the opaque white cards and tables.
+/// Only the narrow rim is layered, so the center remains translucent.
+class _GlassWorkspace extends StatelessWidget {
+  const _GlassWorkspace({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0x99FFFFFF), Color(0x55FFFFFF), Color(0x80FFFFFF)],
+            stops: [0.0, 0.48, 1.0],
+          ),
+          border: Border.all(color: const Color(0xCCFFFFFF), width: 1.5),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(17),
+              // The inner highlight is a border only, not a second white fill.
+              border: Border.all(color: const Color(0x44FFFFFF), width: 1),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(17),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 Future<void> _openManagementDialog(BuildContext context, InventoryController controller, AppPage page) async {
@@ -348,7 +359,7 @@ class _ActiveNavPainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
-        colors: const [Color(0x8CFFFFFF), Color(0xA6FFFFFF), Color(0xBFFFFFFF)],
+        colors: const [Color(0x8CFFFFFF), Color(0x99FFFFFF), Color(0x99FFFFFF)],
         stops: [0.0, bridgeStart, 1.0],
       ).createShader(bounds);
     canvas.drawPath(path, glass);
@@ -364,9 +375,9 @@ class _ActiveNavPainter extends CustomPainter {
     canvas.drawPath(path, reflection);
     // Leave the right edge open so it joins the workspace without a seam.
     final rim = Paint()
-      ..color = const Color(0x99FFFFFF)
+      ..color = const Color(0xB3FFFFFF)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
+      ..strokeWidth = 1.5;
     canvas.drawPath(path, rim);
   }
 
