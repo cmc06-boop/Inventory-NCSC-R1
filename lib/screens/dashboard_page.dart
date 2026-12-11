@@ -21,12 +21,6 @@ class DashboardPage extends StatelessWidget {
       ..sort((a, b) => balances[a.id]!.qty.compareTo(balances[b.id]!.qty));
     final lowStock = low.where((item) => InventoryEngine.stockStatus(item, balances[item.id]!) == 'Low stock').length;
     final outOfStock = state.items.where((item) => balances[item.id]!.qty == 0).length;
-    final pending = state.requests.where((request) {
-      final status = InventoryEngine.requestStatus(state, request);
-      return status == 'Pending' || status == 'Partially issued';
-    }).toList();
-    final pendingCount = pending.where((request) => InventoryEngine.requestStatus(state, request) == 'Pending').length;
-    final partialCount = pending.length - pendingCount;
     final value = balances.values.fold<double>(0, (sum, row) => sum + row.value);
     final recent = [
       ...state.purchases.where((row) => row.active).map((row) => _Recent(row.id, row.reference, row.date, row.createdAt, 'Purchase', row.supplier, true)),
@@ -55,84 +49,8 @@ class DashboardPage extends StatelessWidget {
         const SizedBox(height: 12),
         _DashboardPair(
           breakpoint: 780,
-          leftFlex: 3,
-          rightFlex: 2,
           height: 250,
           left: _StockMovementChart(controller: controller),
-          right: Panel(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text('Pending RIS Requests', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ink)),
-                const SizedBox(height: 12),
-                _RequestCount(label: 'Pending', value: pendingCount, color: navy),
-                const Divider(height: 18),
-                _RequestCount(label: 'Partially issued', value: partialCount, color: const Color(0xFFB54708)),
-                const Spacer(),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(onPressed: () => controller.go(AppPage.issuances), child: const Text('View all')),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        _DashboardPair(
-          breakpoint: 780,
-          height: 246,
-          left: Panel(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text('Recent Transactions', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ink)),
-                const SizedBox(height: 4),
-                const Text('Latest 5 records', style: TextStyle(fontSize: 12, color: muted)),
-                const SizedBox(height: 6),
-                Expanded(
-                  child: recent.isEmpty
-                      ? const Center(child: Text('No transactions recorded.', style: TextStyle(color: muted)))
-                      : ListView.separated(
-                          primary: false,
-                          padding: EdgeInsets.zero,
-                          itemCount: recent.length < 5 ? recent.length : 5,
-                          separatorBuilder: (_, _) => const Divider(height: 1),
-                          itemBuilder: (context, index) {
-                            final row = recent[index];
-                            return InkWell(
-                              onTap: () {
-                                if (row.purchase) {
-                                  showPurchaseDetail(context, controller, row.id);
-                                } else {
-                                  final release = state.issuances.firstWhere((item) => item.id == row.id);
-                                  showRequestDetail(context, controller, release.requestId);
-                                }
-                              },
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
-                                child: Row(
-                                  children: [
-                                    Expanded(child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(row.reference, style: const TextStyle(color: tide, fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis),
-                                        Text('${formatDate(row.date)} · ${row.party}', style: const TextStyle(fontSize: 11, color: muted), overflow: TextOverflow.ellipsis),
-                                      ],
-                                    )),
-                                    const SizedBox(width: 6),
-                                    Text(row.kind, style: const TextStyle(fontSize: 12, color: ink)),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                ),
-              ],
-            ),
-          ),
           right: Panel(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -188,6 +106,62 @@ class DashboardPage extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          height: 246,
+          child: Panel(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('Recent Transactions', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ink)),
+                const SizedBox(height: 4),
+                const Text('Latest 5 records', style: TextStyle(fontSize: 12, color: muted)),
+                const SizedBox(height: 6),
+                Expanded(
+                  child: recent.isEmpty
+                      ? const Center(child: Text('No transactions recorded.', style: TextStyle(color: muted)))
+                      : ListView.separated(
+                          primary: false,
+                          padding: EdgeInsets.zero,
+                          itemCount: recent.length < 5 ? recent.length : 5,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            final row = recent[index];
+                            return InkWell(
+                              onTap: () {
+                                if (row.purchase) {
+                                  showPurchaseDetail(context, controller, row.id);
+                                } else {
+                                  final release = state.issuances.firstWhere((item) => item.id == row.id);
+                                  showRequestDetail(context, controller, release.requestId);
+                                }
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+                                child: Row(
+                                  children: [
+                                    Expanded(child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(row.reference, style: const TextStyle(color: tide, fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis),
+                                        Text('${formatDate(row.date)} · ${row.party}', style: const TextStyle(fontSize: 11, color: muted), overflow: TextOverflow.ellipsis),
+                                      ],
+                                    )),
+                                    const SizedBox(width: 6),
+                                    Text(row.kind, style: const TextStyle(fontSize: 12, color: ink)),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -230,22 +204,6 @@ class _DashboardPair extends StatelessWidget {
       },
     );
   }
-}
-
-class _RequestCount extends StatelessWidget {
-  const _RequestCount({required this.label, required this.value, required this.color});
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(child: Text(label, style: const TextStyle(color: muted, fontSize: 13, fontWeight: FontWeight.w600))),
-      const SizedBox(width: 8),
-      Text('$value', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 26)),
-    ],
-  );
 }
 
 class _Recent {
