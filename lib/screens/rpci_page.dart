@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,6 +25,25 @@ class _RpciPageState extends State<RpciPage> {
   int revision = 0;
   bool busy = false;
   String query = '';
+  late final Timer _dateTimer;
+  String _displayDate = todayIso();
+
+  @override
+  void initState() {
+    super.initState();
+    _dateTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      final date = todayIso();
+      if (mounted && !busy && date != _displayDate) {
+        setState(() => _displayDate = date);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _dateTimer.cancel();
+    super.dispose();
+  }
 
   static const months = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -46,6 +67,7 @@ class _RpciPageState extends State<RpciPage> {
     final selectedMonth = month.clamp(1, maxMonth).toInt();
     final start = DateTime(selectedYear, selectedMonth, 1);
     final end = DateTime(selectedYear, selectedMonth + 1, 0);
+    final closed = !ReportBuilder.isOpenMonth(isoDate(start), isoDate(end), now: now);
     final saved = ReportBuilder.monthlyCount(state, isoDate(start), isoDate(end));
     final asOf = saved == null ? isoDate(end.isAfter(today) ? today : end) : saved['asOf'] as String;
     final title = '${months[selectedMonth - 1]} $selectedYear';
@@ -91,13 +113,23 @@ class _RpciPageState extends State<RpciPage> {
             ),
           ],
         ),
-        if (saved == null) ...[
-          const SizedBox(height: 8),
+        const SizedBox(height: 10),
+        Row(children: [
+          Icon(closed ? Icons.lock_outline : Icons.lock_open_outlined, size: 16, color: closed ? muted : const Color(0xFF067647)),
+          const SizedBox(width: 6),
+          Text(closed ? 'Closed' : 'Open', style: TextStyle(fontWeight: FontWeight.w700, color: closed ? muted : const Color(0xFF067647))),
+        ]),
+        if (closed) ...[
+          const SizedBox(height: 4),
+          Text(saved == null ? 'This month has ended without a saved physical count. Entry is no longer available.' : 'This month has ended. Saved counts are read-only and can be exported from Reports.', style: const TextStyle(color: muted)),
+        ] else if (saved == null) ...[
+          const SizedBox(height: 4),
           Text('Book balances as of ${formatDate(asOf)}. Enter the quantities counted for this date.', style: const TextStyle(color: muted)),
         ],
         const SizedBox(height: 14),
         _CountForm(
-          key: ValueKey('${period['start']}:${period['end']}:$asOf:$revision'),
+          key: ValueKey('${period['start']}:${period['end']}:$asOf:$revision:$closed'),
+          closed: closed,
           controller: widget.controller,
           period: period,
           saved: saved,
@@ -134,10 +166,11 @@ class _CountLine {
 }
 
 class _CountForm extends StatefulWidget {
-  const _CountForm({super.key, required this.controller, required this.period, required this.saved, required this.query, required this.onBusy, required this.onSaved});
+  const _CountForm({super.key, required this.controller, required this.period, required this.saved, required this.query, required this.onBusy, required this.onSaved, required this.closed});
   final InventoryController controller;
   final Map<String, dynamic> period;
   final Map<String, dynamic>? saved;
+  final bool closed;
   final String query;
   final ValueChanged<bool> onBusy;
   final VoidCallback onSaved;
@@ -162,6 +195,8 @@ class _CountFormState extends State<_CountForm> {
             ..actual.text = '${row['actual'] ?? ''}'
             ..remarks = '${row['remarks'] ?? ''}'.replaceFirst(RegExp(r'^(Count matched|Shortage|Overage)(: |$)'), ''),
       ];
+    } else if (widget.closed) {
+      lines = [];
     } else {
       lines = [
         for (final row in InventoryEngine.rpciRows(widget.controller.state!, widget.period['asOf'] as String))
@@ -192,7 +227,7 @@ class _CountFormState extends State<_CountForm> {
           const Text('Physical Count', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
           const SizedBox(height: 10),
           if (lines.isEmpty)
-            const EmptyNote('No purchased items are available for this count date.')
+            EmptyNote(widget.closed ? 'No saved physical count for this closed month.' : 'No purchased items are available for this count date.')
           else ...[
             dataTable(
               context,
@@ -209,7 +244,9 @@ class _CountFormState extends State<_CountForm> {
                     DataCell(Text('${line.description} · ${line.stockNo}')),
                     DataCell(Text(money(line.unitValue))),
                     DataCell(Text('${line.book} ${line.unit}')),
-                    DataCell(SizedBox(width: 95, child: TextField(
+                    if (widget.closed)
+                      DataCell(Text(line.actual.text.isEmpty ? '—' : line.actual.text))
+                    else DataCell(SizedBox(width: 95, child: TextField(
                       controller: line.actual,
                       enabled: !busy,
                       keyboardType: TextInputType.number,
@@ -224,12 +261,14 @@ class _CountFormState extends State<_CountForm> {
                   ]),
               ],
             ),
-            const SizedBox(height: 14),
-            if (error.isNotEmpty) Text(error, style: const TextStyle(color: signal)),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton(onPressed: busy ? null : _save, child: Text(busy ? 'Saving…' : widget.saved == null ? 'Save Physical Count' : 'Update Physical Count')),
-            ),
+            if (!widget.closed) ...[
+              const SizedBox(height: 14),
+              if (error.isNotEmpty) Text(error, style: const TextStyle(color: signal)),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton(onPressed: busy ? null : _save, child: Text(busy ? 'Saving…' : widget.saved == null ? 'Save Physical Count' : 'Update Physical Count')),
+              ),
+            ],
           ],
         ],
       ),
@@ -238,6 +277,7 @@ class _CountFormState extends State<_CountForm> {
 
   Future<void> _save() async {
     try {
+      ReportBuilder.requireOpenMonth(widget.period['start'] as String, widget.period['end'] as String);
       final current = widget.controller.state!;
       final previous = widget.saved;
       final latest = ReportBuilder.monthlyCount(current, widget.period['start'] as String, widget.period['end'] as String);

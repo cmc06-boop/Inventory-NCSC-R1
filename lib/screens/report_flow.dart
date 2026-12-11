@@ -18,6 +18,15 @@ import '../widgets/common.dart';
 /// Physical count verification never changes inventory balances.
 
 Future<void> openRpci(BuildContext context, InventoryController controller, Map<String, dynamic> month, {bool? verify}) {
+  final start = '${month['start'] ?? ''}';
+  final end = '${month['end'] ?? ''}';
+  if (!ReportBuilder.isOpenMonth(start, end)) {
+    final state = controller.state;
+    final saved = state == null ? null : ReportBuilder.monthlyCount(state, start, end);
+    if (saved != null) return openSavedReport(context, saved);
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('This month is closed or unavailable. No new physical count can be entered.')));
+    return Future<void>.value();
+  }
   return showDialog<void>(
     context: context,
     builder: (context) => _RpciFlow(controller: controller, month: month, initialVerify: verify),

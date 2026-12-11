@@ -4,6 +4,7 @@ import '../data/inventory_database.dart';
 import '../data/inventory_repository.dart';
 import '../logic/inventory_engine.dart';
 import '../models/inventory_models.dart';
+import '../reports/report_builder.dart';
 
 enum AppPage {
   dashboard,
@@ -112,6 +113,10 @@ class InventoryController extends ChangeNotifier {
   Future<bool> savePhysicalCount(Map<String, dynamic> report) async {
     final current = state;
     if (current == null || session == null) return false;
+    if (!ReportBuilder.isMonthlyCount(report) || !ReportBuilder.isOpenMonth('${report['periodStart'] ?? ''}', '${report['periodEnd'] ?? ''}')) {
+      _message('This month is closed or unavailable. Only the current month can accept physical counts.', error: true);
+      return false;
+    }
     final next = InventoryState.fromJson(current.toJson());
     next.reports.insert(0, report);
     InventoryEngine.addAudit(next, report['previousCountId'] == null ? 'Physical count saved' : 'Physical count corrected', '${report['title']} · ${report['asOf']}');

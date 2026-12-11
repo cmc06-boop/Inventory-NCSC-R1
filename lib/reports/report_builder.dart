@@ -9,6 +9,19 @@ import '../models/inventory_models.dart';
 /// Physical quantities and the count date are saved as a snapshot. Legacy
 /// counts can be displayed using the new price basis without mutating records.
 class ReportBuilder {
+  /// Only the current calendar month may accept physical counts.
+  static bool isOpenMonth(String start, String end, {DateTime? now}) {
+    final today = now ?? DateTime.now();
+    return start == isoDate(DateTime(today.year, today.month, 1)) &&
+        end == isoDate(DateTime(today.year, today.month + 1, 0));
+  }
+
+  static void requireOpenMonth(String start, String end) {
+    if (!isOpenMonth(start, end)) {
+      throw InventoryException('This month is closed or unavailable. Only the current month can accept physical counts.');
+    }
+  }
+
   /// One active monthly count. Older saved versions remain in the audit history.
   static bool isMonthlyCount(Map<String, dynamic> report) {
     if (report['kind'] != 'rpci' || report['verified'] != true) return false;
@@ -22,7 +35,9 @@ class ReportBuilder {
     final matches = state.reports.where((row) =>
       isMonthlyCount(row) && row['periodStart'] == start && row['periodEnd'] == end
     ).toList()..sort((a, b) => '${b['createdAt']}'.compareTo('${a['createdAt']}'));
-    return matches.isEmpty ? null : _withLatestPurchasePrices(state, matches.first);
+    if (matches.isEmpty) return null;
+    // Closed periods must retain the exact saved quantities and prices.
+    return isOpenMonth(start, end) ? _withLatestPurchasePrices(state, matches.first) : matches.first;
   }
 
   // Existing snapshots made under the previous weighted-average method
@@ -63,6 +78,7 @@ class ReportBuilder {
     List<String> counts,
     List<String> notes,
   ) {
+    requireOpenMonth('${previous['periodStart'] ?? ''}', '${previous['periodEnd'] ?? ''}');
     final rows = (previous['rows'] as List).map((row) => Map<String, dynamic>.from(row as Map)).toList();
     if (rows.length != counts.length || rows.length != notes.length) {
       throw InventoryException('The saved physical count could not be loaded completely.');
@@ -100,6 +116,7 @@ class ReportBuilder {
     bool confirmed = false,
     bool requireCounterName = true,
   }) {
+    if (verify) requireOpenMonth('${month['start'] ?? ''}', '${month['end'] ?? ''}');
     final asOf = month['asOf'] as String;
     final source = InventoryEngine.rpciRows(state, asOf);
     if (source.isEmpty) {
