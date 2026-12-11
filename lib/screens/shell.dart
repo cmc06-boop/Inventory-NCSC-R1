@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show Canvas, CustomPaint, CustomPainter, Paint, Path;
 import 'package:material_ui/material_ui.dart';
 
 import '../state/inventory_controller.dart';
@@ -69,38 +70,58 @@ class _InventoryShellState extends State<InventoryShell> {
     };
 
     return Scaffold(
-      body: Row(
-        children: [
-          _Sidebar(controller: controller),
-          Expanded(
-            child: PageHeaderActions(
-              actions: [
-                _HeaderAction(
-                  controller: controller,
-                  page: AppPage.settings,
-                  tooltip: 'Settings',
-                  icon: Icons.settings_outlined,
-                ),
-                const SizedBox(width: 8),
-                _HeaderAction(
-                  controller: controller,
-                  page: AppPage.account,
-                  tooltip: 'My Account: ${state.account.name}',
-                  icon: Icons.person_outline,
-                ),
-              ],
-              child: Theme(
-                data: Theme.of(context).copyWith(
-                  dataTableTheme: Theme.of(context).dataTableTheme.copyWith(
-                    dataRowMinHeight: 48,
-                    dataRowMaxHeight: 64,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [tide, navy, Color(0xFF174C68)],
+            stops: [0.0, 0.42, 1.0],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Sidebar(controller: controller),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.horizontal(right: Radius.circular(22)),
+                  child: ColoredBox(
+                    color: Colors.white,
+                    child: PageHeaderActions(
+                      actions: [
+                        _HeaderAction(
+                          controller: controller,
+                          page: AppPage.settings,
+                          tooltip: 'Settings',
+                          icon: Icons.settings_outlined,
+                        ),
+                        const SizedBox(width: 8),
+                        _HeaderAction(
+                          controller: controller,
+                          page: AppPage.account,
+                          tooltip: 'My Account: ${state.account.name}',
+                          icon: Icons.person_outline,
+                        ),
+                      ],
+                      child: Theme(
+                        data: Theme.of(context).copyWith(
+                          dataTableTheme: Theme.of(context).dataTableTheme.copyWith(
+                            dataRowMinHeight: 48,
+                            dataRowMaxHeight: 64,
+                          ),
+                        ),
+                        child: page,
+                      ),
+                    ),
                   ),
                 ),
-                child: page,
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -122,107 +143,222 @@ Future<void> _openManagementDialog(BuildContext context, InventoryController con
   );
 }
 
-class _Sidebar extends StatelessWidget {
+class _Sidebar extends StatefulWidget {
   const _Sidebar({required this.controller});
 
   final InventoryController controller;
 
   @override
+  State<_Sidebar> createState() => _SidebarState();
+}
+
+class _SidebarState extends State<_Sidebar> {
+  bool _collapsed = false;
+  static const _transition = Duration(milliseconds: 220);
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 244,
-      decoration: const BoxDecoration(color: navy),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: Image.asset('assets/ncsc-logo.png', width: 46, height: 46, fit: BoxFit.contain),
-                ),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Text(
-                    'National Commission of Senior Citizens\nRegion I',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.25, color: cream),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 18),
-            child: Divider(height: 1, thickness: 1, color: Color(0x40FFFFFF)),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.only(top: 16, bottom: 8),
-              children: [
-                _NavButton(controller: controller, page: AppPage.dashboard, icon: Icons.space_dashboard_outlined, label: 'Dashboard'),
-                _NavButton(controller: controller, page: AppPage.inventory, icon: Icons.inventory_2_outlined, label: 'Inventory'),
-                _NavButton(controller: controller, page: AppPage.purchases, icon: Icons.shopping_bag_outlined, label: 'Purchases'),
-                _NavButton(controller: controller, page: AppPage.issuances, icon: Icons.outbox_outlined, label: 'Issuances'),
-                _NavButton(controller: controller, page: AppPage.rpci, icon: Icons.fact_check_outlined, label: 'RPCI'),
-                _NavButton(controller: controller, page: AppPage.reports, icon: Icons.description_outlined, label: 'Reports'),
-              ],
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 18),
-            child: Divider(height: 1, thickness: 1, color: Color(0x40FFFFFF)),
-          ),
-          const SizedBox(height: 10),
-          _NavButton(controller: controller, page: AppPage.backup, icon: Icons.backup_outlined, label: 'Backup & Restore'),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
-            child: Center(child: _LogoutButton(controller: controller)),
-          ),
+    final controller = widget.controller;
+    return AnimatedContainer(
+      duration: _transition,
+      curve: Curves.easeInOutCubic,
+      width: _collapsed ? 78 : 268,
+      // A light-catching glass rim. No BackdropFilter or shader blur is
+      // needed, keeping this decoration inexpensive on an office laptop.
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.horizontal(left: Radius.circular(26)),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xB3B7D9ED), Color(0x50669BBC), Color(0x24669BBC), Color(0x80669BBC)],
+          stops: [0, .22, .68, 1],
+        ),
+        border: Border.all(color: const Color(0x88D6EAF6), width: 1.2),
+        boxShadow: const [
+          BoxShadow(color: Color(0x26001829), blurRadius: 8, offset: Offset(0, 3)),
         ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(5, 5, 0, 5),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            borderRadius: BorderRadius.horizontal(left: Radius.circular(21)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF286486), Color(0xFF003049), Color(0xFF002638), Color(0xFF174C68)],
+              stops: [0, .27, .74, 1],
+            ),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Use the actual animated width rather than the target width,
+              // avoiding clipped text or flex overflow during the transition.
+              final compact = constraints.maxWidth < 226;
+              final toggle = IconButton(
+                tooltip: _collapsed ? 'Expand sidebar' : 'Collapse sidebar',
+                onPressed: () => setState(() => _collapsed = !_collapsed),
+                style: IconButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  backgroundColor: const Color(0x30669BBC),
+                  minimumSize: const Size(30, 30),
+                  fixedSize: const Size(30, 30),
+                  padding: EdgeInsets.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                icon: Icon(_collapsed ? Icons.chevron_right : Icons.chevron_left, size: 19),
+              );
+              final logo = ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Image.asset('assets/ncsc-logo.png', width: compact ? 40 : 44, height: compact ? 40 : 44, fit: BoxFit.contain),
+              );
+              Widget nav(AppPage page, IconData icon, String label) => _NavButton(
+                controller: controller, page: page, icon: icon, label: label, compact: compact,
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(compact ? 6 : 12, 14, compact ? 6 : 10, 14),
+                    child: compact
+                      ? Column(children: [logo, const SizedBox(height: 10), toggle])
+                      : Row(children: [
+                          logo,
+                          const SizedBox(width: 9),
+                          const Expanded(
+                            child: Text(
+                              'National Commission of Senior Citizens\nRegion I',
+                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.25, color: Colors.white),
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          toggle,
+                        ]),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    child: Divider(height: 1, thickness: 1, color: Color(0x40FFFFFF)),
+                  ),
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.only(top: 12, bottom: 8),
+                      children: [
+                        nav(AppPage.dashboard, Icons.space_dashboard_outlined, 'Dashboard'),
+                        nav(AppPage.inventory, Icons.inventory_2_outlined, 'Inventory'),
+                        nav(AppPage.purchases, Icons.shopping_bag_outlined, 'Purchases'),
+                        nav(AppPage.issuances, Icons.outbox_outlined, 'Issuances'),
+                        nav(AppPage.rpci, Icons.fact_check_outlined, 'RPCI'),
+                        nav(AppPage.reports, Icons.description_outlined, 'Reports'),
+                      ],
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    child: Divider(height: 1, thickness: 1, color: Color(0x40FFFFFF)),
+                  ),
+                  const SizedBox(height: 8),
+                  nav(AppPage.backup, Icons.backup_outlined, 'Backup & Restore'),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4, bottom: 12),
+                    child: Center(child: _LogoutButton(controller: controller, compact: compact)),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }
 }
 
+/// White active tab with inverted curves at its right edge, visually joining
+/// the main white workspace. Paint only the active tab, not the entire shell.
+class _ActiveNavPainter extends CustomPainter {
+  const _ActiveNavPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final path = Path()
+      ..moveTo(w, 0)
+      ..quadraticBezierTo(w, 8, w - 8, 8)
+      ..lineTo(20, 8)
+      ..quadraticBezierTo(0, 8, 0, h / 2)
+      ..quadraticBezierTo(0, h - 8, 20, h - 8)
+      ..lineTo(w - 8, h - 8)
+      ..quadraticBezierTo(w, h - 8, w, h)
+      ..close();
+    canvas.drawPath(path, Paint()..color = Colors.white);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ActiveNavPainter oldDelegate) => false;
+}
+
 class _NavButton extends StatelessWidget {
-  const _NavButton({required this.controller, required this.page, required this.icon, required this.label});
+  const _NavButton({
+    required this.controller, required this.page, required this.icon,
+    required this.label, required this.compact,
+  });
 
   final InventoryController controller;
   final AppPage page;
   final IconData icon;
   final String label;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final selected = controller.page == page;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      child: Material(
-        color: selected ? tide : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: () {
-            if (page == AppPage.backup) {
-              _openManagementDialog(context, controller, page);
-            } else {
-              controller.go(page);
-            }
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              children: [
-                Icon(icon, size: 18, color: selected ? navy : cream),
+    final foreground = selected ? navy : Colors.white;
+    final button = Material(
+      color: compact && selected ? Colors.white : Colors.transparent,
+      borderRadius: BorderRadius.circular(22),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        hoverColor: selected ? const Color(0x14669BBC) : const Color(0x22669BBC),
+        onTap: () {
+          if (page == AppPage.backup) {
+            _openManagementDialog(context, controller, page);
+          } else {
+            controller.go(page);
+          }
+        },
+        child: SizedBox(
+          height: compact ? 42 : 56,
+          child: Row(
+            mainAxisAlignment: compact ? MainAxisAlignment.center : MainAxisAlignment.start,
+            children: [
+              if (!compact) const SizedBox(width: 16),
+              Icon(icon, size: 21, color: foreground),
+              if (!compact) ...[
+                const SizedBox(width: 11),
+                Expanded(child: Text(label,
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 13.5, fontWeight: selected ? FontWeight.w800 : FontWeight.w600, color: foreground),
+                )),
                 const SizedBox(width: 10),
-                Text(label, style: TextStyle(fontWeight: selected ? FontWeight.w700 : FontWeight.w600, color: selected ? navy : cream)),
               ],
-            ),
+            ],
           ),
         ),
       ),
+    );
+    if (compact) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Center(
+          child: Tooltip(message: label, child: SizedBox(width: 42, child: button)),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: selected
+        ? CustomPaint(painter: const _ActiveNavPainter(), child: button)
+        : Padding(padding: const EdgeInsets.only(right: 8), child: button),
     );
   }
 }
@@ -256,9 +392,10 @@ class _HeaderAction extends StatelessWidget {
 }
 
 class _LogoutButton extends StatelessWidget {
-  const _LogoutButton({required this.controller});
+  const _LogoutButton({required this.controller, required this.compact});
 
   final InventoryController controller;
+  final bool compact;
 
   Future<void> _confirmLogout(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -289,10 +426,18 @@ class _LogoutButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (compact) {
+      return IconButton(
+        tooltip: 'Logout',
+        onPressed: () => _confirmLogout(context),
+        style: IconButton.styleFrom(foregroundColor: Colors.white),
+        icon: const Icon(Icons.logout, size: 20),
+      );
+    }
     return TextButton.icon(
       onPressed: () => _confirmLogout(context),
       style: TextButton.styleFrom(
-        foregroundColor: cream,
+        foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
