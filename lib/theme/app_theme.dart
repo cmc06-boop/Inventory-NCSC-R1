@@ -7,7 +7,7 @@ const Color signal = Color(0xFFC1121F);
 const Color deepRed = Color(0xFF780000);
 const Color wash = Color(0xFFE7F1F6);
 
-const Color pageBackground = cream;
+const Color pageBackground = Colors.white;
 const Color ink = navy;
 const Color muted = Color(0xFF5C7384);
 const Color line = Color(0xFFE6D8C4);
