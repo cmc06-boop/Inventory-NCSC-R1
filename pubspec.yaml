@@ -67,6 +67,7 @@ flutter:
     - assets/fonts/DejaVuSans.ttf
     - assets/fonts/DejaVuSans-Bold.ttf
     - assets/fonts/Carlito-Italic.ttf
+    - assets/fonts/Carlito-BoldItalic.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

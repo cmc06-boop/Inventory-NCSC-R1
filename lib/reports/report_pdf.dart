@@ -14,7 +14,8 @@ class ReportPdf {
     final regular = pw.Font.ttf(await rootBundle.load('assets/fonts/DejaVuSans.ttf'));
     final bold = pw.Font.ttf(await rootBundle.load('assets/fonts/DejaVuSans-Bold.ttf'));
     final italic = pw.Font.ttf(await rootBundle.load('assets/fonts/Carlito-Italic.ttf'));
-    final theme = pw.ThemeData.withFont(base: regular, bold: bold, italic: italic);
+    final boldItalic = pw.Font.ttf(await rootBundle.load('assets/fonts/Carlito-BoldItalic.ttf'));
+    final theme = pw.ThemeData.withFont(base: regular, bold: bold, italic: italic, boldItalic: boldItalic);
     final document = pw.Document(theme: theme);
     if (report['kind'] == 'stock') {
       _stock(document, report, theme);
