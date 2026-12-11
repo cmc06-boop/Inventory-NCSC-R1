@@ -301,16 +301,17 @@ class _ActiveNavPainter extends CustomPainter {
     final left = compact
         ? ((w - _sidebarTrailingSpace - 42) / 2).clamp(0.0, w).toDouble()
         : 0.0;
-    const inset = 6.0;
-    const radius = 10.0;
+    const inset = 8.0;
+    const radius = 14.0;
+    const joinRadius = 10.0;
     final path = Path()
       ..moveTo(w, 0)
-      ..quadraticBezierTo(w, inset, w - inset, inset)
+      ..quadraticBezierTo(w, inset, w - joinRadius, inset)
       ..lineTo(left + radius, inset)
       ..quadraticBezierTo(left, inset, left, inset + radius)
       ..lineTo(left, h - inset - radius)
       ..quadraticBezierTo(left, h - inset, left + radius, h - inset)
-      ..lineTo(w - inset, h - inset)
+      ..lineTo(w - joinRadius, h - inset)
       ..quadraticBezierTo(w, h - inset, w, h)
       ..close();
     canvas.drawPath(path, Paint()..color = Colors.white);
@@ -339,9 +340,9 @@ class _NavButton extends StatelessWidget {
     final foreground = selected ? navy : Colors.white;
     final button = Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         hoverColor: selected ? const Color(0x14669BBC) : const Color(0x22669BBC),
         onTap: () {
           if (page == AppPage.backup) {
@@ -371,7 +372,7 @@ class _NavButton extends StatelessWidget {
       ),
     );
     final content = Padding(
-      padding: EdgeInsets.fromLTRB(0, 6, _sidebarTrailingSpace + (compact ? 0 : 8), 6),
+      padding: EdgeInsets.fromLTRB(0, 8, _sidebarTrailingSpace + (compact ? 0 : 8), 8),
       child: compact
         ? Center(child: Tooltip(message: label, child: SizedBox(width: 42, child: button)))
         : button,
