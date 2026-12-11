@@ -87,32 +87,58 @@ class _InventoryShellState extends State<InventoryShell> {
               Expanded(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(22),
-                  child: ColoredBox(
-                    color: Colors.white,
-                    child: PageHeaderActions(
-                      actions: [
-                        _HeaderAction(
-                          controller: controller,
-                          page: AppPage.settings,
-                          tooltip: 'Settings',
-                          icon: Icons.settings_outlined,
-                        ),
-                        const SizedBox(width: 8),
-                        _HeaderAction(
-                          controller: controller,
-                          page: AppPage.account,
-                          tooltip: 'My Account: ${state.account.name}',
-                          icon: Icons.person_outline,
-                        ),
-                      ],
-                      child: Theme(
-                        data: Theme.of(context).copyWith(
-                          dataTableTheme: Theme.of(context).dataTableTheme.copyWith(
-                            dataRowMinHeight: 48,
-                            dataRowMaxHeight: 64,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(22)),
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        colors: [Color(0xBFFFFFFF), Color(0x70D6EAF6), Color(0xC7FFFFFF)],
+                        stops: [0.0, 0.55, 1.0],
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(17),
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xE6FFFFFF), Color(0xBFFFFFFF), Color(0xE0FFFFFF)],
+                            stops: [0.0, 0.55, 1.0],
                           ),
+                          border: Border.all(color: const Color(0xB3FFFFFF), width: 1),
                         ),
-                        child: page,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(17),
+                              child: PageHeaderActions(
+                                actions: [
+                                  _HeaderAction(
+                                    controller: controller,
+                                    page: AppPage.settings,
+                                    tooltip: 'Settings',
+                                    icon: Icons.settings_outlined,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _HeaderAction(
+                                    controller: controller,
+                                    page: AppPage.account,
+                                    tooltip: 'My Account: ${state.account.name}',
+                                    icon: Icons.person_outline,
+                                  ),
+                                ],
+                                child: Theme(
+                                  data: Theme.of(context).copyWith(
+                                    dataTableTheme: Theme.of(context).dataTableTheme.copyWith(
+                                      dataRowMinHeight: 48,
+                                      dataRowMaxHeight: 64,
+                                    ),
+                                  ),
+                                  child: page,
+                                ),
+                              ),
+                        ),
                       ),
                     ),
                   ),
@@ -287,7 +313,7 @@ class _SidebarState extends State<_Sidebar> {
   }
 }
 
-/// Draw a single white tab across the glass rim and the gap. Only the
+/// Draw a single translucent tab across the glass rim and the gap. Only the
 /// selected navigation row bridges the two independently rounded panels.
 class _ActiveNavPainter extends CustomPainter {
   const _ActiveNavPainter({required this.compact});
@@ -312,10 +338,9 @@ class _ActiveNavPainter extends CustomPainter {
       ..lineTo(left, h - inset - radius)
       ..quadraticBezierTo(left, h - inset, left + radius, h - inset)
       ..lineTo(w - joinRadius, h - inset)
-      ..quadraticBezierTo(w, h - inset, w, h)
-      ..close();
-    // Keep the tab visibly translucent over the navy glass panel. Only
-    // the short bridge across the gap fades into the opaque workspace.
+      ..quadraticBezierTo(w, h - inset, w, h);
+    // Match the light glass workspace rim at the bridge instead of
+    // fading into opaque white.
     final bounds = Rect.fromLTWH(left, 0, w - left, h);
     final bridgeStart = ((w - _sidebarTrailingSpace - left) / (w - left))
         .clamp(0.0, 1.0).toDouble();
@@ -323,20 +348,26 @@ class _ActiveNavPainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
-        colors: const [Color(0x80FFFFFF), Color(0x8CFFFFFF), Colors.white],
+        colors: const [Color(0x8CFFFFFF), Color(0xA6FFFFFF), Color(0xBFFFFFFF)],
         stops: [0.0, bridgeStart, 1.0],
       ).createShader(bounds);
     canvas.drawPath(path, glass);
 
-    // A restrained reflection preserves the visible background tint.
+    // A reflective upper highlight and a fine glass edge match the rim.
     final reflection = Paint()
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0x18FFFFFF), Color(0x00FFFFFF)],
+        colors: [Color(0x38FFFFFF), Color(0x00FFFFFF)],
         stops: [0.0, 0.55],
       ).createShader(bounds);
     canvas.drawPath(path, reflection);
+    // Leave the right edge open so it joins the workspace without a seam.
+    final rim = Paint()
+      ..color = const Color(0x99FFFFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    canvas.drawPath(path, rim);
   }
 
   @override
