@@ -22,6 +22,7 @@ class _RpciPageState extends State<RpciPage> {
   int month = DateTime.now().month;
   int revision = 0;
   bool busy = false;
+  String query = '';
 
   static const months = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -58,54 +59,53 @@ class _RpciPageState extends State<RpciPage> {
     return PageLayout(
       children: [
         const PageHeading(title: 'RPCI', subtitle: 'Record and verify the physical count of inventories.'),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  _field<int>('Year', selectedYear, [
-                    for (final option in years) DropdownMenuItem(value: option, child: Text('$option')),
-                  ], (value) => _change(() => year = value ?? today.year)),
-                  _field<int>('Month', selectedMonth, [
-                    for (var i = 1; i <= maxMonth; i++) DropdownMenuItem(value: i, child: Text(months[i - 1])),
-                  ], (value) => _change(() => month = value ?? selectedMonth)),
-                ],
-              ),
-              if (saved == null) ...[
-                const SizedBox(height: 10),
-                Text('Book balances as of ${formatDate(asOf)}. Enter the quantities counted for this date.', style: const TextStyle(color: muted)),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SearchField(
+              width: 360,
+              hint: 'Search supply item or stock number',
+              onChanged: (value) => setState(() => query = value),
+            ),
+            FilterMenu<int>(
+              value: selectedYear,
+              width: 130,
+              items: [
+                for (final option in years) DropdownMenuItem(value: option, child: Text('$option')),
               ],
-            ],
-          ),
+              onChanged: (value) {
+                if (!busy) _change(() => year = value ?? today.year);
+              },
+            ),
+            FilterMenu<int>(
+              value: selectedMonth,
+              width: 180,
+              items: [
+                for (var i = 1; i <= maxMonth; i++) DropdownMenuItem(value: i, child: Text(months[i - 1])),
+              ],
+              onChanged: (value) {
+                if (!busy) _change(() => month = value ?? selectedMonth);
+              },
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
+        if (saved == null) ...[
+          const SizedBox(height: 8),
+          Text('Book balances as of ${formatDate(asOf)}. Enter the quantities counted for this date.', style: const TextStyle(color: muted)),
+        ],
+        const SizedBox(height: 14),
         _CountForm(
           key: ValueKey('${period['start']}:${period['end']}:$asOf:$revision'),
           controller: widget.controller,
           period: period,
           saved: saved,
+          query: query,
           onBusy: (value) { if (mounted) setState(() => busy = value); },
           onSaved: () { if (mounted) setState(() => revision++); },
         ),
       ],
-    );
-  }
-
-  Widget _field<T>(String label, T value, List<DropdownMenuItem<T>> items, ValueChanged<T?> onChanged) {
-    return SizedBox(
-      width: 180,
-      child: DropdownButtonFormField<T>(
-        key: ValueKey('$label:$value'),
-        initialValue: value,
-        isExpanded: true,
-        decoration: InputDecoration(labelText: label),
-        items: items,
-        onChanged: busy ? null : onChanged,
-      ),
     );
   }
 
@@ -128,16 +128,17 @@ class _CountLine {
   final int book;
   final num unitValue;
   final actual = TextEditingController();
-  final remarks = TextEditingController();
+  String remarks = '';
   int? get count => int.tryParse(actual.text.trim());
-  void dispose() { actual.dispose(); remarks.dispose(); }
+  void dispose() { actual.dispose(); }
 }
 
 class _CountForm extends StatefulWidget {
-  const _CountForm({super.key, required this.controller, required this.period, required this.saved, required this.onBusy, required this.onSaved});
+  const _CountForm({super.key, required this.controller, required this.period, required this.saved, required this.query, required this.onBusy, required this.onSaved});
   final InventoryController controller;
   final Map<String, dynamic> period;
   final Map<String, dynamic>? saved;
+  final String query;
   final ValueChanged<bool> onBusy;
   final VoidCallback onSaved;
 
@@ -147,7 +148,6 @@ class _CountForm extends StatefulWidget {
 
 class _CountFormState extends State<_CountForm> {
   late final List<_CountLine> lines;
-  final search = TextEditingController();
   bool busy = false;
   String error = '';
 
@@ -160,7 +160,7 @@ class _CountFormState extends State<_CountForm> {
         for (final row in (saved['rows'] as List))
           _CountLine('${row['itemId'] ?? ''}', '${row['description'] ?? ''}', '${row['stockNo'] ?? ''}', '${row['unit'] ?? ''}', (row['book'] as num).toInt(), row['unitValue'] as num)
             ..actual.text = '${row['actual'] ?? ''}'
-            ..remarks.text = '${row['remarks'] ?? ''}'.replaceFirst(RegExp(r'^(Count matched|Shortage|Overage)(: |$)'), ''),
+            ..remarks = '${row['remarks'] ?? ''}'.replaceFirst(RegExp(r'^(Count matched|Shortage|Overage)(: |$)'), ''),
       ];
     } else {
       lines = [
@@ -178,13 +178,12 @@ class _CountFormState extends State<_CountForm> {
   @override
   void dispose() {
     for (final line in lines) { line.dispose(); }
-    search.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final query = search.text.trim().toLowerCase();
+    final query = widget.query.trim().toLowerCase();
     final visible = lines.where((line) => '${line.description} ${line.stockNo}'.toLowerCase().contains(query));
     return Panel(
       child: Column(
@@ -192,8 +191,6 @@ class _CountFormState extends State<_CountForm> {
         children: [
           const Text('Physical Count', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
           const SizedBox(height: 10),
-          SearchField(controller: search, hint: 'Search supply item or stock number', onChanged: (_) => setState(() {})),
-          const SizedBox(height: 12),
           if (lines.isEmpty)
             const EmptyNote('No purchased items are available for this count date.')
           else ...[
@@ -205,7 +202,6 @@ class _CountFormState extends State<_CountForm> {
                 DataColumn(label: Text('Balance per card')),
                 DataColumn(label: Text('Actual count')),
                 DataColumn(label: Text('Difference')),
-                DataColumn(label: Text('Remarks')),
               ],
               rows: [
                 for (final line in visible)
@@ -225,11 +221,6 @@ class _CountFormState extends State<_CountForm> {
                       line.count == null ? 'Not counted' : line.count == line.book ? 'Tally' : line.count! < line.book ? 'Shortage: ${line.book - line.count!}' : 'Overage: ${line.count! - line.book}',
                       style: TextStyle(color: line.count == null ? muted : line.count == line.book ? const Color(0xFF067647) : line.count! < line.book ? signal : const Color(0xFFB54708), fontWeight: FontWeight.w600),
                     )),
-                    DataCell(SizedBox(width: 180, child: TextField(
-                      controller: line.remarks,
-                      enabled: !busy,
-                      decoration: const InputDecoration(hintText: 'Optional remarks', isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8)),
-                    ))),
                   ]),
               ],
             ),
@@ -257,7 +248,7 @@ class _CountFormState extends State<_CountForm> {
       if (previous != null) {
         report = ReportBuilder.correctMonthlyCount(previous,
           [for (final line in lines) line.actual.text],
-          [for (final line in lines) line.remarks.text],
+          [for (final line in lines) line.remarks],
         );
       } else {
         final currentRows = InventoryEngine.rpciRows(current, widget.period['asOf'] as String);
@@ -268,7 +259,7 @@ class _CountFormState extends State<_CountForm> {
           current, widget.period,
           verify: true,
           counts: {for (final line in lines) line.itemId: line.actual.text},
-          notes: {for (final line in lines) line.itemId: line.remarks.text},
+          notes: {for (final line in lines) line.itemId: line.remarks},
           requireCounterName: false,
           confirmed: true,
         );
