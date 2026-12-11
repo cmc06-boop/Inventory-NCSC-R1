@@ -314,7 +314,27 @@ class _ActiveNavPainter extends CustomPainter {
       ..lineTo(w - joinRadius, h - inset)
       ..quadraticBezierTo(w, h - inset, w, h)
       ..close();
-    canvas.drawPath(path, Paint()..color = Colors.white);
+    // Frosted white over the navy sidebar, fading to solid white at the
+    // workspace edge so the connected tab has no visible seam.
+    final bounds = Rect.fromLTWH(left, 0, w - left, h);
+    final glass = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: [Color(0xBFFFFFFF), Color(0xE6FFFFFF), Colors.white],
+        stops: [0.0, 0.62, 1.0],
+      ).createShader(bounds);
+    canvas.drawPath(path, glass);
+
+    // A soft reflective highlight across the upper edge. No live blur.
+    final reflection = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x55FFFFFF), Color(0x00FFFFFF), Color(0x00FFFFFF)],
+        stops: [0.0, 0.48, 1.0],
+      ).createShader(bounds);
+    canvas.drawPath(path, reflection);
   }
 
   @override
