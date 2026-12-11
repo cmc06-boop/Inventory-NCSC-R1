@@ -75,10 +75,10 @@ class _RpciPageState extends State<RpciPage> {
                   ], (value) => _change(() => month = value ?? selectedMonth)),
                 ],
               ),
-              const SizedBox(height: 10),
-              Text(saved == null
-                  ? 'Book balances as of ${formatDate(asOf)}. Enter the quantities counted for this date.'
-                  : 'Saved monthly count as of ${formatDate(asOf)}. Update only to correct that count.', style: const TextStyle(color: muted)),
+              if (saved == null) ...[
+                const SizedBox(height: 10),
+                Text('Book balances as of ${formatDate(asOf)}. Enter the quantities counted for this date.', style: const TextStyle(color: muted)),
+              ],
             ],
           ),
         ),
