@@ -74,8 +74,8 @@ class _InventoryShellState extends State<InventoryShell> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [tide, Color(0xFFA9C9DC), Color(0xFF7CAAC5)],
-            stops: [0.0, 0.50, 1.0],
+            colors: [tide, navy, Color(0xFF174C68)],
+            stops: [0.0, 0.42, 1.0],
           ),
         ),
         child: Padding(
