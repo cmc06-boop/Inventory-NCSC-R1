@@ -37,7 +37,9 @@ class ReportPdf {
           margin: const pw.EdgeInsets.all(36),
           theme: theme,
         ),
-        build: (context) => [
+        header: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          children: [
           pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
@@ -68,6 +70,10 @@ class ReportPdf {
           pw.SizedBox(height: 6),
           _accountability(settings),
           pw.SizedBox(height: 8),
+          _rpciTableHeading(),
+          ],
+        ),
+        build: (context) => [
           _rpciTable(rows, verified),
           pw.SizedBox(height: 10),
           pw.Row(
@@ -83,44 +89,94 @@ class ReportPdf {
     );
   }
 
-  static pw.Widget _rpciTable(List<Map<String, dynamic>> rows, bool verified) {
-    const flex = <int, pw.FlexColumnWidth>{
-      // Appendix-66-RPCI(2).xls, columns B:K (group I:J).
-      0: pw.FlexColumnWidth(2841),
-      1: pw.FlexColumnWidth(7808),
-      2: pw.FlexColumnWidth(3046),
-      3: pw.FlexColumnWidth(2611),
-      4: pw.FlexColumnWidth(2278),
-      5: pw.FlexColumnWidth(3712),
-      6: pw.FlexColumnWidth(3558),
-      7: pw.FlexColumnWidth(7628),
-      8: pw.FlexColumnWidth(9830),
-    };
-    final body = <pw.TableRow>[
-      for (final row in rows) _rpciData(row, verified),
-      for (var index = rows.length; index < 21; index++) _rpciData(const {}, verified, blank: true),
-    ];
+  static const _rpciBodyWidths = <int, pw.FlexColumnWidth>{
+    0: pw.FlexColumnWidth(2841),
+    1: pw.FlexColumnWidth(7808),
+    2: pw.FlexColumnWidth(3046),
+    3: pw.FlexColumnWidth(2611),
+    4: pw.FlexColumnWidth(2278),
+    5: pw.FlexColumnWidth(3712),
+    6: pw.FlexColumnWidth(3558),
+    7: pw.FlexColumnWidth(3123),
+    8: pw.FlexColumnWidth(4505),
+    9: pw.FlexColumnWidth(9830),
+  };
+
+  // The grouped header and the ten real data columns have matching widths.
+  // A fixed header height keeps the horizontal subheading dividers aligned.
+  static pw.Widget _rpciTableHeading() {
     return pw.Table(
-      border: pw.TableBorder.all(width: 0.7),
+      border: pw.TableBorder.all(width: 0.8),
       defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
-      columnWidths: flex,
+      columnWidths: const {
+        0: pw.FlexColumnWidth(2841),
+        1: pw.FlexColumnWidth(7808),
+        2: pw.FlexColumnWidth(3046),
+        3: pw.FlexColumnWidth(2611),
+        4: pw.FlexColumnWidth(2278),
+        5: pw.FlexColumnWidth(3712),
+        6: pw.FlexColumnWidth(3558),
+        7: pw.FlexColumnWidth(7628),
+        8: pw.FlexColumnWidth(9830),
+      },
       children: [
-        pw.TableRow(
-          repeat: true,
-          verticalAlignment: pw.TableCellVerticalAlignment.middle,
-          children: [
-            _label('Article'),
-            _label('Description'),
-            _label('Stock Number'),
-            _label('Unit of\nMeasure'),
-            _label('Unit Value'),
-            _group('Balance Per Card', '(Quantity)'),
-            _group('On Hand Per Count', '(Quantity)'),
-            _pairHeader('Shortage/Overage', 'Quantity', 'Value', leftFlex: 3123, rightFlex: 4505),
-            _label('Remarks'),
-          ],
+        pw.TableRow(children: [
+          _rpciHeaderText('Article', height: 36),
+          _rpciHeaderText('Description', height: 36),
+          _rpciHeaderText('Stock Number', height: 36),
+          _rpciHeaderText('Unit of\nMeasure', height: 36),
+          _rpciHeaderText('Unit Value', height: 36),
+          _rpciGroupHeader('Balance Per Card'),
+          _rpciGroupHeader('On Hand Per Count'),
+          _rpciGroupHeader('Shortage/Overage', paired: true),
+          _rpciHeaderText('Remarks', height: 36),
+        ]),
+      ],
+    );
+  }
+
+  static pw.Widget _rpciHeaderText(String value, {required double height, bool bold = true}) {
+    return pw.Container(
+      height: height,
+      alignment: pw.Alignment.center,
+      padding: const pw.EdgeInsets.symmetric(horizontal: 2),
+      child: pw.Text(value, textAlign: pw.TextAlign.center,
+        style: pw.TextStyle(fontSize: 7.5, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
+    );
+  }
+
+  static pw.Widget _rpciGroupHeader(String title, {bool paired = false}) {
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        _rpciHeaderText(title, height: 24),
+        pw.Container(
+          decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(width: 0.8))),
+          child: paired
+            ? pw.Row(children: [
+                pw.Expanded(
+                  flex: 3123,
+                  child: pw.Container(
+                    decoration: const pw.BoxDecoration(border: pw.Border(right: pw.BorderSide(width: 0.8))),
+                    child: _rpciHeaderText('Quantity', height: 12, bold: false),
+                  ),
+                ),
+                pw.Expanded(flex: 4505, child: _rpciHeaderText('Value', height: 12, bold: false)),
+              ])
+            : _rpciHeaderText('(Quantity)', height: 12, bold: false),
         ),
-        ...body,
+      ],
+    );
+  }
+
+  static pw.Widget _rpciTable(List<Map<String, dynamic>> rows, bool verified) {
+    return pw.Table(
+      border: pw.TableBorder.all(width: 0.8),
+      defaultVerticalAlignment: pw.TableCellVerticalAlignment.middle,
+      columnWidths: _rpciBodyWidths,
+      children: [
+        for (final row in rows) _rpciData(row, verified),
+        for (var index = rows.length; index < 21; index++) _rpciData(const {}, verified, blank: true),
       ],
     );
   }
@@ -129,19 +185,18 @@ class ReportPdf {
     final actual = blank || !verified ? '' : _whole(row['actual']);
     final delta = blank || !verified ? '' : _whole(row['delta']);
     final variance = blank || !verified || row['varianceValue'] == null ? '' : _money(row['varianceValue'] as num);
-    return pw.TableRow(
-      children: [
-        _value(blank ? '' : _text(row['article']), height: 10),
-        _value(blank ? '' : _text(row['description']), align: pw.Alignment.centerLeft, height: 10),
-        _value(blank ? '' : _text(row['stockNo']), height: 10),
-        _value(blank ? '' : _text(row['unit']), height: 10),
-        _value(blank ? '' : _money((row['unitValue'] as num?) ?? 0), height: 10),
-        _groupValue(blank ? '' : '${row['book'] ?? ''}', height: 10),
-        _groupValue(actual, height: 10),
-        _pair(delta, variance, alignRight: pw.Alignment.center, leftFlex: 3123, rightFlex: 4505, height: 10),
-        _value(blank || !verified ? '' : _text(row['remarks']), align: pw.Alignment.centerLeft),
-      ],
-    );
+    return pw.TableRow(children: [
+      _value(blank ? '' : _text(row['article']), height: 14),
+      _value(blank ? '' : _text(row['description']), align: pw.Alignment.centerLeft, height: 14),
+      _value(blank ? '' : _text(row['stockNo']), height: 14),
+      _value(blank ? '' : _text(row['unit']), height: 14),
+      _value(blank ? '' : _money((row['unitValue'] as num?) ?? 0), height: 14),
+      _value(blank ? '' : '${row['book'] ?? ''}', height: 14),
+      _value(actual, height: 14),
+      _value(delta, height: 14),
+      _value(variance, height: 14),
+      _value(blank || !verified ? '' : _text(row['remarks']), align: pw.Alignment.centerLeft, height: 14),
+    ]);
   }
 
   // The metadata split is at the end of the Office column, as in Appendix 58.
@@ -338,95 +393,6 @@ class ReportPdf {
   // while retaining 30 template rows and allowing long values to wrap.
   static pw.Widget _stockValue(String text, {pw.Alignment align = pw.Alignment.center}) {
     return _value(text, align: align, height: 20);
-  }
-
-  static pw.Widget _label(String text) {
-    return pw.Container(
-      alignment: pw.Alignment.center,
-      padding: const pw.EdgeInsets.symmetric(horizontal: 3, vertical: 4),
-      child: pw.Text(text, textAlign: pw.TextAlign.center, style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold)),
-    );
-  }
-
-  static pw.Widget _group(String title, String subtitle) {
-    return pw.Column(
-      children: [
-        pw.Container(
-          alignment: pw.Alignment.center,
-          padding: const pw.EdgeInsets.fromLTRB(3, 4, 3, 2),
-          child: pw.Text(title, textAlign: pw.TextAlign.center, style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold)),
-        ),
-        pw.Container(
-          alignment: pw.Alignment.center,
-          padding: const pw.EdgeInsets.fromLTRB(3, 0, 3, 3),
-          decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(width: 0.5))),
-          child: pw.Text(subtitle, textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 7)),
-        ),
-      ],
-    );
-  }
-
-  static pw.Widget _pairHeader(String title, String left, String right, {int leftFlex = 1, int rightFlex = 1}) {
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-      children: [
-        pw.Container(
-          alignment: pw.Alignment.center,
-          padding: const pw.EdgeInsets.symmetric(vertical: 3),
-          child: pw.Text(title, textAlign: pw.TextAlign.center, style: pw.TextStyle(fontSize: 7.5, fontWeight: pw.FontWeight.bold)),
-        ),
-        pw.Container(
-          decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(width: 0.5))),
-          child: pw.Row(
-            children: [
-              pw.Expanded(flex: leftFlex, child: pw.Container(
-                alignment: pw.Alignment.center,
-                padding: const pw.EdgeInsets.symmetric(vertical: 2, horizontal: 2),
-                decoration: const pw.BoxDecoration(border: pw.Border(right: pw.BorderSide(width: 0.6))),
-                child: pw.Text(left, textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 7)),
-              )),
-              pw.Expanded(flex: rightFlex, child: pw.Container(
-                alignment: pw.Alignment.center,
-                padding: const pw.EdgeInsets.symmetric(vertical: 2, horizontal: 2),
-                child: pw.Text(right, textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 7)),
-              )),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  static pw.Widget _groupValue(String text, {double height = 17}) {
-    return pw.Container(
-      alignment: pw.Alignment.center,
-      padding: const pw.EdgeInsets.symmetric(horizontal: 2, vertical: 1),
-      height: height,
-      child: pw.Text(text, textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 7.5)),
-    );
-  }
-
-  static pw.Widget _pair(String left, String right, {pw.Alignment alignRight = pw.Alignment.center, int leftFlex = 1, int rightFlex = 1, double height = 17}) {
-    final rightText = alignRight == pw.Alignment.centerLeft ? pw.TextAlign.left : pw.TextAlign.center;
-    return pw.Container(
-      height: height,
-      child: pw.Row(
-        crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-        children: [
-          pw.Expanded(flex: leftFlex, child: pw.Container(
-            alignment: pw.Alignment.center,
-            padding: const pw.EdgeInsets.symmetric(horizontal: 2),
-            decoration: const pw.BoxDecoration(border: pw.Border(right: pw.BorderSide(width: 0.6))),
-            child: pw.Text(left, textAlign: pw.TextAlign.center, style: const pw.TextStyle(fontSize: 7.5)),
-          )),
-          pw.Expanded(flex: rightFlex, child: pw.Container(
-            alignment: alignRight,
-            padding: const pw.EdgeInsets.symmetric(horizontal: 3),
-            child: pw.Text(right, textAlign: rightText, style: const pw.TextStyle(fontSize: 7)),
-          )),
-        ],
-      ),
-    );
   }
 
   static pw.Widget _value(String text, {pw.Alignment align = pw.Alignment.center, double height = 17}) {
