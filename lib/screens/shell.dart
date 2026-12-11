@@ -24,6 +24,7 @@ class InventoryShell extends StatefulWidget {
 
 class _InventoryShellState extends State<InventoryShell> {
   late int _seenMessage;
+  final _bridgeSpan = ValueNotifier<Rect?>(null);
 
   @override
   void initState() {
@@ -35,6 +36,7 @@ class _InventoryShellState extends State<InventoryShell> {
   @override
   void dispose() {
     widget.controller.removeListener(_onChange);
+    _bridgeSpan.dispose();
     super.dispose();
   }
 
@@ -83,9 +85,10 @@ class _InventoryShellState extends State<InventoryShell> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Sidebar(controller: controller),
+              _Sidebar(controller: controller, bridgeSpan: _bridgeSpan),
               Expanded(
                 child: _GlassWorkspace(
+                  bridgeSpan: _bridgeSpan,
                   child: PageHeaderActions(
                     actions: [
                       _HeaderAction(
@@ -126,35 +129,78 @@ class _InventoryShellState extends State<InventoryShell> {
 /// A single frosted surface behind the opaque white cards and tables.
 /// Only the narrow rim is layered, so the center remains translucent.
 class _GlassWorkspace extends StatelessWidget {
-  const _GlassWorkspace({required this.child});
-
+  const _GlassWorkspace({required this.child, required this.bridgeSpan});
   final Widget child;
+  final ValueNotifier<Rect?> bridgeSpan;
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(26),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0x99FFFFFF), Color(0x55FFFFFF), Color(0x80FFFFFF)],
-            stops: [0.0, 0.48, 1.0],
+    return CustomPaint(
+      foregroundPainter: _GlassOutlinePainter(bridgeSpan, sidebar: false),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(26),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            borderRadius: BorderRadius.all(Radius.circular(26)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0x99FFFFFF), Color(0x55FFFFFF), Color(0x80FFFFFF)],
+              stops: [0.0, 0.48, 1.0],
+            ),
           ),
-          border: Border.all(color: const Color(0x88D6EAF6), width: 1.2),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(_glassInset),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(21),
-            child: child,
+          child: Padding(
+            padding: const EdgeInsets.all(_glassInset),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(21),
+              child: child,
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+const _glassOutlineColor = Color(0x88D6EAF6);
+const double _glassOutlineWidth = 1.2;
+
+// Paint the same frame outline on both panels, with an opening wherever
+// the selected navigation tab crosses the gap.
+class _GlassOutlinePainter extends CustomPainter {
+  _GlassOutlinePainter(this.bridgeSpan, {required this.sidebar})
+      : super(repaint: bridgeSpan);
+  final ValueNotifier<Rect?> bridgeSpan;
+  final bool sidebar;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    final span = bridgeSpan.value;
+    if (span != null && !span.isEmpty) {
+      final edge = sidebar ? size.width : 0.0;
+      canvas.clipRect(
+        Rect.fromLTRB(edge - 2, span.top, edge + 2, span.bottom),
+        clipOp: ClipOp.difference,
+        doAntiAlias: false,
+      );
+    }
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        (Offset.zero & size).deflate(_glassOutlineWidth / 2),
+        const Radius.circular(26 - _glassOutlineWidth / 2),
+      ),
+      Paint()
+        ..color = _glassOutlineColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _glassOutlineWidth,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _GlassOutlinePainter oldDelegate) =>
+      oldDelegate.bridgeSpan != bridgeSpan || oldDelegate.sidebar != sidebar;
 }
 
 Future<void> _openManagementDialog(BuildContext context, InventoryController controller, AppPage page) async {
@@ -179,9 +225,10 @@ const double _glassInset = 6.2;
 const double _sidebarTrailingSpace = _sidebarGap + _glassInset;
 
 class _Sidebar extends StatefulWidget {
-  const _Sidebar({required this.controller});
+  const _Sidebar({required this.controller, required this.bridgeSpan});
 
   final InventoryController controller;
+  final ValueNotifier<Rect?> bridgeSpan;
 
   @override
   State<_Sidebar> createState() => _SidebarState();
@@ -190,10 +237,35 @@ class _Sidebar extends StatefulWidget {
 class _SidebarState extends State<_Sidebar> {
   bool _collapsed = false;
   static const _transition = Duration(milliseconds: 220);
+  final _panelKey = GlobalKey();
+  final _menuKey = GlobalKey();
+  final _navKeys = {for (final page in AppPage.values) page: GlobalKey()};
+  bool _updateScheduled = false;
+
+  void _scheduleBridgeUpdate() {
+    if (_updateScheduled) return;
+    _updateScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateScheduled = false;
+      if (!mounted) return;
+      final panel = _panelKey.currentContext?.findRenderObject();
+      final menu = _menuKey.currentContext?.findRenderObject();
+      final active = _navKeys[widget.controller.page]?.currentContext?.findRenderObject();
+      Rect? span;
+      if (panel is RenderBox && panel.hasSize && active is RenderBox && active.hasSize && menu is RenderBox && menu.hasSize) {
+        final origin = panel.globalToLocal(active.localToGlobal(Offset.zero));
+        final viewport = panel.globalToLocal(menu.localToGlobal(Offset.zero)) & menu.size;
+        final visible = (origin & active.size).intersect(viewport);
+        if (!visible.isEmpty) span = visible;
+      }
+      if (widget.bridgeSpan.value != span) widget.bridgeSpan.value = span;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
+    _scheduleBridgeUpdate();
     return AnimatedContainer(
       duration: _transition,
       curve: Curves.easeInOutCubic,
@@ -204,7 +276,10 @@ class _SidebarState extends State<_Sidebar> {
           // The glass enclosure remains a separate rounded panel.
           Positioned.fill(
             right: _sidebarGap,
-            child: DecoratedBox(
+            child: CustomPaint(
+              key: _panelKey,
+              foregroundPainter: _GlassOutlinePainter(widget.bridgeSpan, sidebar: true),
+              child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(26),
                 gradient: const LinearGradient(
@@ -213,7 +288,6 @@ class _SidebarState extends State<_Sidebar> {
                   colors: [Color(0xB3B7D9ED), Color(0x50669BBC), Color(0x24669BBC), Color(0x80669BBC)],
                   stops: [0, .22, .68, 1],
                 ),
-                border: Border.all(color: const Color(0x88D6EAF6), width: 1.2),
                 boxShadow: const [
                   BoxShadow(color: Color(0x26001829), blurRadius: 8, offset: Offset(0, 3)),
                 ],
@@ -232,12 +306,14 @@ class _SidebarState extends State<_Sidebar> {
                   ),
                 ),
               ),
+              ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(_glassInset, _glassInset, 0, _glassInset),
             child: LayoutBuilder(
               builder: (context, constraints) {
+                _scheduleBridgeUpdate();
                 final compact = constraints.maxWidth - _sidebarTrailingSpace < 226;
                 final toggle = IconButton(
                   tooltip: _collapsed ? 'Expand sidebar' : 'Collapse sidebar',
@@ -257,7 +333,7 @@ class _SidebarState extends State<_Sidebar> {
                   child: Image.asset('assets/ncsc-logo.png', width: compact ? 40 : 44, height: compact ? 40 : 44, fit: BoxFit.contain),
                 );
                 Widget nav(AppPage page, IconData icon, String label) => _NavButton(
-                  controller: controller, page: page, icon: icon, label: label, compact: compact,
+                  key: _navKeys[page], controller: controller, page: page, icon: icon, label: label, compact: compact,
                 );
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -284,7 +360,13 @@ class _SidebarState extends State<_Sidebar> {
                       child: Divider(height: 1, thickness: 1, color: Color(0x40FFFFFF)),
                     ),
                     Expanded(
-                      child: ListView(
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: (_) {
+                          _scheduleBridgeUpdate();
+                          return false;
+                        },
+                        child: ListView(
+                          key: _menuKey,
                         padding: const EdgeInsets.only(top: 12, bottom: 8),
                         children: [
                           nav(AppPage.dashboard, Icons.space_dashboard_outlined, 'Dashboard'),
@@ -294,6 +376,7 @@ class _SidebarState extends State<_Sidebar> {
                           nav(AppPage.rpci, Icons.fact_check_outlined, 'RPCI'),
                           nav(AppPage.reports, Icons.description_outlined, 'Reports'),
                         ],
+                        ),
                       ),
                     ),
                     const Padding(
@@ -368,9 +451,9 @@ class _ActiveNavPainter extends CustomPainter {
     canvas.drawPath(path, reflection);
     // Leave the right edge open so it joins the workspace without a seam.
     final rim = Paint()
-      ..color = const Color(0xB3FFFFFF)
+      ..color = _glassOutlineColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
+      ..strokeWidth = _glassOutlineWidth;
     canvas.drawPath(path, rim);
   }
 
@@ -381,6 +464,7 @@ class _ActiveNavPainter extends CustomPainter {
 
 class _NavButton extends StatelessWidget {
   const _NavButton({
+    super.key,
     required this.controller, required this.page, required this.icon,
     required this.label, required this.compact,
   });
