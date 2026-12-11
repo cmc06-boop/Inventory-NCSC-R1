@@ -62,10 +62,6 @@ class _RpciPageState extends State<RpciPage> {
       'end': isoDate(end),
       'asOf': asOf,
     };
-    final saved = state.reports.where((report) =>
-      report['kind'] == 'rpci' && report['verified'] == true &&
-      report['periodStart'] == period['start'] && report['periodEnd'] == period['end']
-    ).toList();
 
     return PageLayout(
       children: [
@@ -111,27 +107,6 @@ class _RpciPageState extends State<RpciPage> {
           ),
         ),
         const SizedBox(height: 12),
-        if (saved.isNotEmpty) ...[
-          Panel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text('Saved physical counts for this period', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ink)),
-                const SizedBox(height: 8),
-                for (final report in saved)
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('${formatDate('${report['asOf']}')} · ${report['countedBy']}'),
-                    subtitle: Text('Saved ${formatTimestamp('${report['createdAt']}')}'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _viewCount(report),
-                  ),
-                const Text('To download a PDF, select the saved count in Reports.', style: TextStyle(color: muted, fontSize: 12)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-        ],
         _CountForm(
           key: ValueKey('${period['start']}:${period['end']}:$asOf:$revision'),
           controller: widget.controller,
@@ -165,40 +140,7 @@ class _RpciPageState extends State<RpciPage> {
     });
   }
 
-  Future<void> _viewCount(Map<String, dynamic> report) => showDialog<void>(
-    context: context,
-    builder: (context) => AppFormDialog(
-      title: 'Saved physical count',
-      subtitle: '${report['title']} · ${formatDate('${report['asOf']}')} · ${report['countedBy']}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          dataTable(
-            context,
-            columns: const [
-              DataColumn(label: Text('Supply item')),
-              DataColumn(label: Text('Book')),
-              DataColumn(label: Text('Actual')),
-              DataColumn(label: Text('Difference')),
-              DataColumn(label: Text('Remarks')),
-            ],
-            rows: [
-              for (final row in (report['rows'] as List))
-                DataRow(cells: [
-                  DataCell(Text('${row['description']}')),
-                  DataCell(Text('${row['book']}')),
-                  DataCell(Text('${row['actual']}')),
-                  DataCell(Text('${row['delta']}')),
-                  DataCell(Text('${row['remarks']}')),
-                ]),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))),
-        ],
-      ),
-    ),
-  );
+
 }
 
 class _CountLine {
