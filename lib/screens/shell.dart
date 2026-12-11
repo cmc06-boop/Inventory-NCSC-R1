@@ -133,28 +133,28 @@ class _GlassWorkspace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(26),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(26),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [Color(0x99FFFFFF), Color(0x55FFFFFF), Color(0x80FFFFFF)],
             stops: [0.0, 0.48, 1.0],
           ),
-          border: Border.all(color: const Color(0xCCFFFFFF), width: 1.5),
+          border: Border.all(color: const Color(0x88FFFFFF), width: 1.2),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(3),
+          padding: const EdgeInsets.all(_glassInset),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(21),
               // The inner highlight is a border only, not a second white fill.
-              border: Border.all(color: const Color(0x44FFFFFF), width: 1),
+              border: Border.all(color: const Color(0x40FFFFFF), width: 1),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(17),
+              borderRadius: BorderRadius.circular(21),
               child: child,
             ),
           ),
