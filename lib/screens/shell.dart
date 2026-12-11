@@ -100,11 +100,9 @@ class _InventoryShellState extends State<InventoryShell> {
                         icon: Icons.settings_outlined,
                       ),
                       const SizedBox(width: 8),
-                      _HeaderAction(
+                      _ProfileAction(
                         controller: controller,
-                        page: AppPage.account,
-                        tooltip: 'My Account: ${state.account.name}',
-                        icon: Icons.person_outline,
+                        name: state.account.name,
                       ),
                     ],
                     child: Theme(
@@ -523,6 +521,59 @@ class _NavButton extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(left: compact ? 0 : 8),
       child: content,
+    );
+  }
+}
+
+/// Compact account control shared by the page headers.
+class _ProfileAction extends StatelessWidget {
+  const _ProfileAction({required this.controller, required this.name});
+
+  final InventoryController controller;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final displayName = name.trim().isEmpty ? 'Admin' : name.trim();
+    final initial = String.fromCharCode(displayName.runes.first).toUpperCase();
+
+    return Tooltip(
+      message: 'My Account: $displayName',
+      child: TextButton(
+        onPressed: () => _openManagementDialog(context, controller, AppPage.account),
+        style: TextButton.styleFrom(
+          foregroundColor: navy,
+          backgroundColor: Colors.transparent,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          minimumSize: const Size(0, 40),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircleAvatar(
+              radius: 15,
+              backgroundColor: navy,
+              foregroundColor: Colors.white,
+              child: Text(
+                initial,
+                maxLines: 1,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 140),
+              child: Text(
+                displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
