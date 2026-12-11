@@ -274,7 +274,7 @@ class _SupplyPhoto extends StatelessWidget {
         height: double.infinity,
         fit: BoxFit.contain,
         filterQuality: FilterQuality.medium,
-        errorBuilder: (_, __, ___) => fallback,
+        errorBuilder: (_, _, _) => fallback,
       ),
     );
   }
