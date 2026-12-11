@@ -57,7 +57,6 @@ class InventoryEngine {
       Office(id: 'office-admin', code: 'AFS', name: 'Administrative and Finance Section', contact: 'Office personnel', active: true),
       Office(id: 'office-rd', code: 'ORD', name: 'Office of the Regional Director', contact: 'Office personnel', active: true),
       Office(id: 'office-operations', code: 'OPS', name: 'Operations Section', contact: 'Office personnel', active: true),
-      Office(id: 'office-programs', code: 'PPS', name: 'Planning and Programs Section', contact: 'Office personnel', active: true),
     ];
 
     final purchases = [
@@ -89,7 +88,7 @@ class InventoryEngine {
     final issuances = [
       issue('iss-001', 'RIS-2026-009', '2026-02-02', 'office-admin', 'Regular office use', '2026-02-02T03:00:00.000Z', [line(0, 10), line(3, 20), line(6, 40), line(10, 30), line(12, 40)]),
       issue('iss-002', 'RIS-2026-031', '2026-06-18', 'office-operations', 'Field activities', '2026-06-18T03:00:00.000Z', [line(0, 20), line(1, 10), line(2, 13), line(4, 25), line(7, 7), line(9, 18), line(11, 40)]),
-      issue('iss-003', 'RIS-2026-055', '2026-10-12', 'office-programs', 'Program documentation', '2026-10-12T03:00:00.000Z', [line(0, 30), line(3, 80), line(5, 70), line(6, 50), line(7, 5), line(8, 45), line(10, 80), line(12, 90), line(13, 65)]),
+      issue('iss-003', 'RIS-2026-055', '2026-10-12', 'office-operations', 'Program documentation', '2026-10-12T03:00:00.000Z', [line(0, 30), line(3, 80), line(5, 70), line(6, 50), line(7, 5), line(8, 45), line(10, 80), line(12, 90), line(13, 65)]),
       issue('iss-004', 'RIS-2026-071', '2026-12-02', 'office-rd', 'Office supplies', '2026-12-02T03:00:00.000Z', [line(0, 8), line(4, 20), line(10, 35)]),
       issue('iss-005', 'RIS-2026-074', '2026-12-04', 'office-admin', 'Daily office request', '2026-12-04T03:00:00.000Z', [line(0, 5), line(1, 4), line(6, 25)]),
       issue('iss-006', 'RIS-2026-075', '2026-12-04', 'office-admin', 'Additional daily request', '2026-12-04T07:00:00.000Z', [line(0, 3), line(10, 15)]),
@@ -343,6 +342,30 @@ class InventoryEngine {
     state.items.removeWhere((row) => row.id == id);
     addAudit(state, 'Item removed', '${item.stockNo} - ${item.description}');
     validate(state);
+  }
+
+  static bool isRetiredDefaultOffice(Office office) =>
+      office.id == 'office-programs' &&
+      office.code == 'PPS' &&
+      office.name == 'Planning and Programs Section';
+
+  /// Keep any historical references intact, but do not offer the obsolete
+  /// default office for new RIS requests.
+  static bool retireObsoleteOffice(InventoryState state) {
+    final index = state.offices.indexWhere(isRetiredDefaultOffice);
+    if (index < 0) return false;
+    final office = state.offices[index];
+    final referenced = state.requests.any((row) => row.officeId == office.id) ||
+        state.issuances.any((row) => row.officeId == office.id);
+    if (referenced) {
+      if (!office.active) return false;
+      office.active = false;
+      addAudit(state, 'Office archived', office.name);
+    } else {
+      state.offices.removeAt(index);
+      addAudit(state, 'Obsolete office removed', office.name);
+    }
+    return true;
   }
 
   static void saveOffice(InventoryState state, Office office, {String? editingId}) {

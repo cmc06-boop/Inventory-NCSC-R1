@@ -16,7 +16,8 @@ class OfficeReferencePanel extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
-        final offices = controller.state?.offices ?? <Office>[];
+        final offices = (controller.state?.offices ?? <Office>[])
+            .where((office) => !InventoryEngine.isRetiredDefaultOffice(office)).toList();
         return Panel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
