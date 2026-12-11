@@ -205,9 +205,9 @@ class _ReportsPageState extends State<ReportsPage> {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(width: (constraints.maxWidth * .32).clamp(245.0, 335.0).toDouble(), child: parameters),
-                    const SizedBox(width: 14),
                     Expanded(child: document),
+                    const SizedBox(width: 14),
+                    SizedBox(width: (constraints.maxWidth * .32).clamp(245.0, 335.0).toDouble(), child: parameters),
                   ],
                 );
               },
