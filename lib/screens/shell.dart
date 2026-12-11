@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart' show Canvas, CustomPaint, CustomPainter, Paint, Path;
 import 'package:material_ui/material_ui.dart';
 
 import '../state/inventory_controller.dart';

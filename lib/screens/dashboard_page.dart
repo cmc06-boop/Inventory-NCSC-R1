@@ -168,13 +168,11 @@ class DashboardPage extends StatelessWidget {
 }
 
 class _DashboardPair extends StatelessWidget {
-  const _DashboardPair({required this.left, required this.right, required this.height, required this.breakpoint, this.leftFlex = 1, this.rightFlex = 1});
+  const _DashboardPair({required this.left, required this.right, required this.height, required this.breakpoint});
   final Widget left;
   final Widget right;
   final double height;
   final double breakpoint;
-  final int leftFlex;
-  final int rightFlex;
 
   @override
   Widget build(BuildContext context) {
@@ -195,9 +193,9 @@ class _DashboardPair extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(flex: leftFlex, child: left),
+              Expanded(child: left),
               const SizedBox(width: 12),
-              Expanded(flex: rightFlex, child: right),
+              Expanded(child: right),
             ],
           ),
         );
