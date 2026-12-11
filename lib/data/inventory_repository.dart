@@ -33,6 +33,7 @@ class InventoryRepository {
       if (decoded is! Map) throw InventoryException('The saved inventory file is not valid.');
       final state = InventoryEngine.migrate(InventoryState.fromJson(decoded.map((key, value) => MapEntry(key.toString(), value))));
       InventoryEngine.retireObsoleteOffice(state);
+      InventoryEngine.normalizeReorderPoints(state);
       InventoryEngine.validate(state);
       db.save(state);
       final imported = File('${legacy.path}.imported');
@@ -61,7 +62,9 @@ class InventoryRepository {
     final id = userId;
     if (id == null) throw InventoryException('Sign in before opening the records.');
     final state = database.load(database.userById(id));
-    if (InventoryEngine.retireObsoleteOffice(state)) {
+    final officeChanged = InventoryEngine.retireObsoleteOffice(state);
+    final reorderChanged = InventoryEngine.normalizeReorderPoints(state);
+    if (officeChanged || reorderChanged) {
       InventoryEngine.validate(state);
       database.save(state, userId: id);
     }
@@ -69,6 +72,7 @@ class InventoryRepository {
   }
 
   Future<void> save(InventoryState state) async {
+    InventoryEngine.normalizeReorderPoints(state);
     database.save(state, userId: userId);
   }
 

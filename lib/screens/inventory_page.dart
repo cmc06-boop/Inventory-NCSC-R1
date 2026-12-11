@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
@@ -210,7 +209,7 @@ Future<void> showItemForm(BuildContext context, InventoryController controller, 
   final article = TextEditingController(text: existing?.article ?? '');
   final description = TextEditingController(text: existing?.description ?? '');
   final unit = TextEditingController(text: existing?.unit ?? 'pc');
-  final reorder = TextEditingController(text: '${existing?.reorder ?? 10}');
+  final reorder = TextEditingController(text: '${InventoryEngine.reorderPoint}');
 
   return showDialog<void>(
     context: context,
@@ -231,9 +230,8 @@ Future<void> showItemForm(BuildContext context, InventoryController controller, 
           const SizedBox(height: 10),
           TextField(
             controller: reorder,
-            decoration: const InputDecoration(labelText: 'Re-order point'),
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            readOnly: true,
+            decoration: const InputDecoration(labelText: 'Re-order point', helperText: 'Fixed at 10 for all supplies.'),
           ),
           if (existing == null) const Padding(padding: EdgeInsets.only(top: 10), child: Text('This registers the supply with a zero balance. Add received stock through Purchases.', style: TextStyle(color: muted))),
           const SizedBox(height: 16),
@@ -249,7 +247,7 @@ Future<void> showItemForm(BuildContext context, InventoryController controller, 
                     article: article.text.trim().toUpperCase(),
                     description: description.text.trim(),
                     unit: locked ? existing!.unit : unit.text.trim(),
-                    reorder: int.tryParse(reorder.text.trim()) ?? -1,
+                    reorder: InventoryEngine.reorderPoint,
                     openingQty: existing?.openingQty ?? 0,
                     openingCost: existing?.openingCost ?? 0,
                     openingDate: existing?.openingDate ?? todayIso(),

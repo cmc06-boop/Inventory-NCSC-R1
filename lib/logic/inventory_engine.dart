@@ -7,6 +7,17 @@ import '../models/inventory_models.dart';
 
 class InventoryEngine {
   static const schema = 4;
+  static const reorderPoint = 10;
+
+  static bool normalizeReorderPoints(InventoryState state) {
+    final changed = state.items.where((item) => item.reorder != reorderPoint).toList();
+    for (final item in changed) {
+      item.reorder = reorderPoint;
+    }
+    if (changed.isEmpty) return false;
+    addAudit(state, 'Re-order points updated', '${changed.length} supply item(s) set to $reorderPoint.');
+    return true;
+  }
 
   static String uid(String prefix) {
     final now = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
@@ -46,7 +57,7 @@ class InventoryEngine {
           article: specs[i][1] as String,
           description: specs[i][2] as String,
           unit: specs[i][3] as String,
-          reorder: specs[i][4] as int,
+          reorder: reorderPoint,
           openingQty: 0,
           openingCost: (specs[i][5] as num).toDouble(),
           openingDate: '2026-01-01',
@@ -320,6 +331,7 @@ class InventoryEngine {
   }
 
   static void saveItem(InventoryState state, SupplyItem item, {String? editingId}) {
+    item.reorder = reorderPoint;
     final duplicate = state.items.where((row) => row.id != editingId && row.stockNo.toLowerCase() == item.stockNo.toLowerCase());
     if (duplicate.isNotEmpty) throw InventoryException('That stock number is already registered.');
     if (editingId == null) {
