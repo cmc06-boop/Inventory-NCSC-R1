@@ -322,16 +322,22 @@ class ReportPdf {
       children: [
         for (final row in padded)
           pw.TableRow(children: [
-            _value(row.isEmpty ? '' : formatDate('${row['date'] ?? ''}')),
-            _value(row.isEmpty ? '' : _text(row['reference']), align: pw.Alignment.centerLeft),
-            _value(row.isEmpty ? '' : '${row['receipt'] ?? ''}'),
-            _value(row.isEmpty ? '' : '${row['issue'] ?? ''}'),
-            _value(row.isEmpty ? '' : _text(row['office']), align: pw.Alignment.centerLeft),
-            _value(row.isEmpty ? '' : '${row['balance'] ?? ''}'),
-            _value(row.isEmpty ? '' : '${row['days'] ?? ''}'),
+            _stockValue(row.isEmpty ? '' : formatDate('${row['date'] ?? ''}')),
+            _stockValue(row.isEmpty ? '' : _text(row['reference']), align: pw.Alignment.centerLeft),
+            _stockValue(row.isEmpty ? '' : '${row['receipt'] ?? ''}'),
+            _stockValue(row.isEmpty ? '' : '${row['issue'] ?? ''}'),
+            _stockValue(row.isEmpty ? '' : _text(row['office']), align: pw.Alignment.centerLeft),
+            _stockValue(row.isEmpty ? '' : '${row['balance'] ?? ''}'),
+            _stockValue(row.isEmpty ? '' : '${row['days'] ?? ''}'),
           ]),
       ],
     );
+  }
+
+  // Taller stock-card rows make better use of the portrait printable area
+  // while retaining 30 template rows and allowing long values to wrap.
+  static pw.Widget _stockValue(String text, {pw.Alignment align = pw.Alignment.center}) {
+    return _value(text, align: align, height: 20);
   }
 
   static pw.Widget _label(String text) {
