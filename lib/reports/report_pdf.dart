@@ -33,7 +33,7 @@ class ReportPdf {
       pw.MultiPage(
         pageTheme: pw.PageTheme(
           pageFormat: PdfPageFormat.a4.landscape,
-          margin: const pw.EdgeInsets.fromLTRB(36, 90, 72, 72),
+          margin: const pw.EdgeInsets.all(36),
           theme: theme,
         ),
         build: (context) => [
@@ -141,7 +141,7 @@ class ReportPdf {
         pw.MultiPage(
           pageTheme: pw.PageTheme(
             pageFormat: PdfPageFormat.a4,
-            margin: const pw.EdgeInsets.fromLTRB(90, 72, 72, 36),
+            margin: const pw.EdgeInsets.all(36),
             theme: theme,
           ),
             build: (context) => [
