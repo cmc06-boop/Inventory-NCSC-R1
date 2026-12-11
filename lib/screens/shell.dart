@@ -543,8 +543,8 @@ class _ProfileAction extends StatelessWidget {
         onPressed: () => _openManagementDialog(context, controller, AppPage.account),
         style: TextButton.styleFrom(
           foregroundColor: navy,
-          backgroundColor: Colors.transparent,
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          backgroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
           minimumSize: const Size(0, 40),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
