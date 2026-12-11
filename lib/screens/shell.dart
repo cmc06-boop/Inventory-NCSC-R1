@@ -1,3 +1,5 @@
+import 'dart:ui' as ui show PathOperation;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../state/inventory_controller.dart';
@@ -24,7 +26,7 @@ class InventoryShell extends StatefulWidget {
 
 class _InventoryShellState extends State<InventoryShell> {
   late int _seenMessage;
-  final _bridgeSpan = ValueNotifier<Rect?>(null);
+  final _bridgeSpan = ValueNotifier<_BridgeGeometry?>(null);
 
   @override
   void initState() {
@@ -126,29 +128,56 @@ class _InventoryShellState extends State<InventoryShell> {
 
 }
 
-/// A single frosted surface behind the opaque white cards and tables.
-/// Only the narrow rim is layered, so the center remains translucent.
+// The selected row geometry is measured in the shell's padded coordinates.
+// Keep the complete row and its viewport separately when scrolling.
+typedef _BridgeGeometry = ({Rect row, Rect viewport, bool compact});
+
+const _glassOutlineColor = Color(0x88D6EAF6);
+const double _glassOutlineWidth = 1.2;
+const _lightGlass = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [Color(0x99FFFFFF), Color(0x80FFFFFF), Color(0x94FFFFFF)],
+  stops: [0.0, 0.48, 1.0],
+);
+
+// One shape defines both the cutout in the sidebar and the glass bridge.
+Path _tabShape(Rect row, bool compact) {
+  final left = compact
+      ? row.left + ((row.width - _sidebarTrailingSpace - 42) / 2).clamp(0.0, row.width).toDouble()
+      : row.left + 8;
+  final right = row.right;
+  final top = row.top;
+  final bottom = row.bottom;
+  const inset = 8.0;
+  const radius = 14.0;
+  const joinRadius = 10.0;
+  return Path()
+    ..moveTo(right, top)
+    ..quadraticBezierTo(right, top + inset, right - joinRadius, top + inset)
+    ..lineTo(left + radius, top + inset)
+    ..quadraticBezierTo(left, top + inset, left, top + inset + radius)
+    ..lineTo(left, bottom - inset - radius)
+    ..quadraticBezierTo(left, bottom - inset, left + radius, bottom - inset)
+    ..lineTo(right - joinRadius, bottom - inset)
+    ..quadraticBezierTo(right, bottom - inset, right, bottom);
+}
+
+/// White cards and tables sit on top of the same light-glass material as
+/// the bridge. No overlapping fills or independent edge reflections.
 class _GlassWorkspace extends StatelessWidget {
   const _GlassWorkspace({required this.child, required this.bridgeSpan});
   final Widget child;
-  final ValueNotifier<Rect?> bridgeSpan;
+  final ValueNotifier<_BridgeGeometry?> bridgeSpan;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      foregroundPainter: _GlassOutlinePainter(bridgeSpan, sidebar: false),
+      foregroundPainter: _WorkspaceOutlinePainter(bridgeSpan),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(26),
         child: DecoratedBox(
-          decoration: const BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(26)),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0x99FFFFFF), Color(0x55FFFFFF), Color(0x80FFFFFF)],
-              stops: [0.0, 0.48, 1.0],
-            ),
-          ),
+          decoration: const BoxDecoration(gradient: _lightGlass),
           child: Padding(
             padding: const EdgeInsets.all(_glassInset),
             child: ClipRRect(
@@ -162,45 +191,111 @@ class _GlassWorkspace extends StatelessWidget {
   }
 }
 
-const _glassOutlineColor = Color(0x88D6EAF6);
-const double _glassOutlineWidth = 1.2;
+Paint _outlinePaint() => Paint()
+  ..color = _glassOutlineColor
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = _glassOutlineWidth;
 
-// Paint the same frame outline on both panels, with an opening wherever
-// the selected navigation tab crosses the gap.
-class _GlassOutlinePainter extends CustomPainter {
-  _GlassOutlinePainter(this.bridgeSpan, {required this.sidebar})
-      : super(repaint: bridgeSpan);
-  final ValueNotifier<Rect?> bridgeSpan;
-  final bool sidebar;
+class _WorkspaceOutlinePainter extends CustomPainter {
+  _WorkspaceOutlinePainter(this.bridgeSpan) : super(repaint: bridgeSpan);
+  final ValueNotifier<_BridgeGeometry?> bridgeSpan;
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    final span = bridgeSpan.value;
-    if (span != null && !span.isEmpty) {
-      final edge = sidebar ? size.width : 0.0;
-      final clip = Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(Rect.fromLTRB(-2, -2, size.width + 2, size.height + 2))
-        ..addRect(Rect.fromLTRB(edge - 2, span.top, edge + 2, span.bottom));
-      canvas.clipPath(clip, doAntiAlias: false);
+    final geometry = bridgeSpan.value;
+    if (geometry != null) {
+      final span = geometry.row.intersect(geometry.viewport);
+      if (!span.isEmpty) {
+        final clip = Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(Rect.fromLTRB(-2, -2, size.width + 2, size.height + 2))
+          ..addRect(Rect.fromLTRB(-2, span.top, 2, span.bottom));
+        canvas.clipPath(clip, doAntiAlias: false);
+      }
     }
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         (Offset.zero & size).deflate(_glassOutlineWidth / 2),
         const Radius.circular(26 - _glassOutlineWidth / 2),
       ),
-      Paint()
-        ..color = _glassOutlineColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = _glassOutlineWidth,
+      _outlinePaint(),
     );
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(covariant _GlassOutlinePainter oldDelegate) =>
-      oldDelegate.bridgeSpan != bridgeSpan || oldDelegate.sidebar != sidebar;
+  bool shouldRepaint(covariant _WorkspaceOutlinePainter oldDelegate) =>
+      oldDelegate.bridgeSpan != bridgeSpan;
+}
+
+/// Paint the sidebar rim and navy surface with the selected tab cut out.
+/// Then fill the cutout with the same vertical shader as the workspace.
+/// The glass in the opening is therefore over the original shell gradient,
+/// never over the sidebar's rim or its navy interior.
+class _SidebarSurfacePainter extends CustomPainter {
+  _SidebarSurfacePainter(this.bridgeSpan) : super(repaint: bridgeSpan);
+  final ValueNotifier<_BridgeGeometry?> bridgeSpan;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final panel = Rect.fromLTWH(0, 0, size.width - _sidebarGap, size.height);
+    final outer = Path()..addRRect(RRect.fromRectAndRadius(panel, const Radius.circular(26)));
+    final innerRect = panel.deflate(_glassInset);
+    final inner = Path()..addRRect(RRect.fromRectAndRadius(innerRect, const Radius.circular(21)));
+    final geometry = bridgeSpan.value;
+    final Path? tab = geometry == null ? null : Path.combine(
+      ui.PathOperation.intersect,
+      _tabShape(geometry.row, geometry.compact),
+      Path()..addRect(geometry.viewport),
+    );
+
+    // Neither the rim nor the interior may remain beneath the glass tab.
+    Path cut(Path shape) => tab == null ? shape :
+        Path.combine(ui.PathOperation.difference, shape, tab);
+
+    canvas.drawPath(cut(outer), Paint()..shader = const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xB3B7D9ED), Color(0x50669BBC), Color(0x24669BBC), Color(0x80669BBC)],
+      stops: [0, .22, .68, 1],
+    ).createShader(panel));
+    canvas.drawPath(cut(inner), Paint()..shader = const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFF286486), Color(0xFF003049), Color(0xFF002638), Color(0xFF174C68)],
+      stops: [0, .27, .74, 1],
+    ).createShader(innerRect));
+
+    canvas.save();
+    if (tab != null) {
+      canvas.clipPath(Path.combine(
+        ui.PathOperation.difference,
+        Path()..addRect(bounds.inflate(2)),
+        tab,
+      ), doAntiAlias: false);
+    }
+    canvas.drawRRect(RRect.fromRectAndRadius(
+      panel.deflate(_glassOutlineWidth / 2),
+      const Radius.circular(26 - _glassOutlineWidth / 2),
+    ), _outlinePaint());
+    canvas.restore();
+
+    if (tab != null && geometry != null) {
+      canvas.drawPath(tab, Paint()..shader = _lightGlass.createShader(bounds));
+      // Omit the right closing edge of the tab; the frame joins here.
+      canvas.save();
+      canvas.clipRect(Rect.fromLTRB(0, geometry.viewport.top,
+        size.width - _glassOutlineWidth, geometry.viewport.bottom), doAntiAlias: false);
+      canvas.drawPath(_tabShape(geometry.row, geometry.compact), _outlinePaint());
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SidebarSurfacePainter oldDelegate) =>
+      oldDelegate.bridgeSpan != bridgeSpan;
 }
 
 Future<void> _openManagementDialog(BuildContext context, InventoryController controller, AppPage page) async {
@@ -228,7 +323,7 @@ class _Sidebar extends StatefulWidget {
   const _Sidebar({required this.controller, required this.bridgeSpan});
 
   final InventoryController controller;
-  final ValueNotifier<Rect?> bridgeSpan;
+  final ValueNotifier<_BridgeGeometry?> bridgeSpan;
 
   @override
   State<_Sidebar> createState() => _SidebarState();
@@ -251,12 +346,13 @@ class _SidebarState extends State<_Sidebar> {
       final panel = _panelKey.currentContext?.findRenderObject();
       final menu = _menuKey.currentContext?.findRenderObject();
       final active = _navKeys[widget.controller.page]?.currentContext?.findRenderObject();
-      Rect? span;
+      _BridgeGeometry? span;
       if (panel is RenderBox && panel.hasSize && active is RenderBox && active.hasSize && menu is RenderBox && menu.hasSize) {
-        final origin = panel.globalToLocal(active.localToGlobal(Offset.zero));
+        final row = panel.globalToLocal(active.localToGlobal(Offset.zero)) & active.size;
         final viewport = panel.globalToLocal(menu.localToGlobal(Offset.zero)) & menu.size;
-        final visible = (origin & active.size).intersect(viewport);
-        if (!visible.isEmpty) span = visible;
+        if (!row.intersect(viewport).isEmpty) {
+          span = (row: row, viewport: viewport, compact: panel.size.width - _sidebarGap - 2 * _glassInset < 226);
+        }
       }
       if (widget.bridgeSpan.value != span) widget.bridgeSpan.value = span;
     });
@@ -273,41 +369,9 @@ class _SidebarState extends State<_Sidebar> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // The glass enclosure remains a separate rounded panel.
-          Positioned.fill(
-            right: _sidebarGap,
-            child: CustomPaint(
-              key: _panelKey,
-              foregroundPainter: _GlassOutlinePainter(widget.bridgeSpan, sidebar: true),
-              child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xB3B7D9ED), Color(0x50669BBC), Color(0x24669BBC), Color(0x80669BBC)],
-                  stops: [0, .22, .68, 1],
-                ),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x26001829), blurRadius: 8, offset: Offset(0, 3)),
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(_glassInset),
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(21)),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF286486), Color(0xFF003049), Color(0xFF002638), Color(0xFF174C68)],
-                      stops: [0, .27, .74, 1],
-                    ),
-                  ),
-                ),
-              ),
-              ),
-            ),
+          CustomPaint(
+            key: _panelKey,
+            painter: _SidebarSurfacePainter(widget.bridgeSpan),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(_glassInset, _glassInset, 0, _glassInset),
@@ -400,68 +464,6 @@ class _SidebarState extends State<_Sidebar> {
   }
 }
 
-/// Draw a single translucent tab across the glass rim and the gap. Only the
-/// selected navigation row bridges the two independently rounded panels.
-class _ActiveNavPainter extends CustomPainter {
-  const _ActiveNavPainter({required this.compact});
-
-  final bool compact;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final left = compact
-        ? ((w - _sidebarTrailingSpace - 42) / 2).clamp(0.0, w).toDouble()
-        : 0.0;
-    const inset = 8.0;
-    const radius = 14.0;
-    const joinRadius = 10.0;
-    final path = Path()
-      ..moveTo(w, 0)
-      ..quadraticBezierTo(w, inset, w - joinRadius, inset)
-      ..lineTo(left + radius, inset)
-      ..quadraticBezierTo(left, inset, left, inset + radius)
-      ..lineTo(left, h - inset - radius)
-      ..quadraticBezierTo(left, h - inset, left + radius, h - inset)
-      ..lineTo(w - joinRadius, h - inset)
-      ..quadraticBezierTo(w, h - inset, w, h);
-    // Match the light glass workspace rim at the bridge instead of
-    // fading into opaque white.
-    final bounds = Rect.fromLTWH(left, 0, w - left, h);
-    final bridgeStart = ((w - _sidebarTrailingSpace - left) / (w - left))
-        .clamp(0.0, 1.0).toDouble();
-    final glass = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
-        colors: const [Color(0x8CFFFFFF), Color(0x99FFFFFF), Color(0x99FFFFFF)],
-        stops: [0.0, bridgeStart, 1.0],
-      ).createShader(bounds);
-    canvas.drawPath(path, glass);
-
-    // A reflective upper highlight and a fine glass edge match the rim.
-    final reflection = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0x38FFFFFF), Color(0x00FFFFFF)],
-        stops: [0.0, 0.55],
-      ).createShader(bounds);
-    canvas.drawPath(path, reflection);
-    // Leave the right edge open so it joins the workspace without a seam.
-    final rim = Paint()
-      ..color = _glassOutlineColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = _glassOutlineWidth;
-    canvas.drawPath(path, rim);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ActiveNavPainter oldDelegate) =>
-      oldDelegate.compact != compact;
-}
-
 class _NavButton extends StatelessWidget {
   const _NavButton({
     super.key,
@@ -520,9 +522,7 @@ class _NavButton extends StatelessWidget {
     );
     return Padding(
       padding: EdgeInsets.only(left: compact ? 0 : 8),
-      child: selected
-        ? CustomPaint(painter: _ActiveNavPainter(compact: compact), child: content)
-        : content,
+      child: content,
     );
   }
 }
