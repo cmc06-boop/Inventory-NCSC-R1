@@ -121,7 +121,7 @@ Future<void> showPurchaseDetail(BuildContext context, InventoryController contro
             const StatusPill(label: 'Voided'),
             const SizedBox(height: 8),
           ],
-          Text('Invoice: ${purchase.invoice.isEmpty ? '—' : purchase.invoice}'),
+          if (purchase.invoice.isNotEmpty) Text('Invoice: ${purchase.invoice}'),
           if (purchase.notes.isNotEmpty) Text(purchase.notes, style: const TextStyle(color: muted)),
           const SizedBox(height: 12),
           dataTable(
@@ -204,8 +204,6 @@ class _PurchaseForm extends StatefulWidget {
 class _PurchaseFormState extends State<_PurchaseForm> {
   late final TextEditingController reference;
   late final TextEditingController supplier;
-  late final TextEditingController invoice;
-  late final TextEditingController notes;
   late DateTime date;
   late final List<_DraftLine> lines;
   Purchase? existing;
@@ -217,8 +215,6 @@ class _PurchaseFormState extends State<_PurchaseForm> {
     existing = widget.id == null ? null : state.purchases.firstWhere((row) => row.id == widget.id);
     reference = TextEditingController(text: existing?.reference ?? InventoryEngine.nextReference(state, 'purchase'));
     supplier = TextEditingController(text: existing?.supplier ?? '');
-    invoice = TextEditingController(text: existing?.invoice ?? '');
-    notes = TextEditingController(text: existing?.notes ?? '');
     date = parseIsoDate(existing?.date ?? todayIso()) ?? DateTime.now();
     lines = existing == null
         ? [_DraftLine()]
@@ -232,8 +228,6 @@ class _PurchaseFormState extends State<_PurchaseForm> {
   void dispose() {
     reference.dispose();
     supplier.dispose();
-    invoice.dispose();
-    notes.dispose();
     for (final line in lines) {
       line.dispose();
     }
@@ -268,10 +262,6 @@ class _PurchaseFormState extends State<_PurchaseForm> {
             ),
           ),
           TextField(controller: supplier, decoration: const InputDecoration(labelText: 'Supplier name')),
-          const SizedBox(height: 10),
-          TextField(controller: invoice, decoration: const InputDecoration(labelText: 'Invoice / delivery reference')),
-          const SizedBox(height: 10),
-          TextField(controller: notes, decoration: const InputDecoration(labelText: 'Notes'), maxLines: 2),
           const SizedBox(height: 14),
           const Text('Supplies received', style: TextStyle(fontWeight: FontWeight.w800, color: ink)),
           const SizedBox(height: 8),
@@ -367,8 +357,8 @@ class _PurchaseFormState extends State<_PurchaseForm> {
       reference: reference.text.trim(),
       date: isoDate(date),
       supplier: supplier.text.trim(),
-      invoice: invoice.text.trim(),
-      notes: notes.text.trim(),
+      invoice: existing?.invoice ?? '',
+      notes: existing?.notes ?? '',
       createdAt: existing?.createdAt ?? DateTime.now().toUtc().toIso8601String(),
       active: true,
       sequence: existing?.sequence ?? 0,
