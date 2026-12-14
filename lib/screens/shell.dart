@@ -140,11 +140,11 @@ const _lightGlass = LinearGradient(
 );
 
 // One shape defines both the cutout in the sidebar and the glass bridge.
-Path _tabShape(Rect row, bool compact) {
+Path _tabShape(Rect row, bool compact, {double? rightEdge}) {
   final left = compact
       ? row.left + ((row.width - _sidebarTrailingSpace - 42) / 2).clamp(0.0, row.width).toDouble()
       : row.left + 8;
-  final right = row.right;
+  final right = rightEdge ?? row.right;
   final top = row.top;
   final bottom = row.bottom;
   const inset = 8.0;
@@ -245,7 +245,7 @@ class _SidebarSurfacePainter extends CustomPainter {
     final geometry = bridgeSpan.value;
     final Path? tab = geometry == null ? null : Path.combine(
       ui.PathOperation.intersect,
-      _tabShape(geometry.row, geometry.compact),
+      _tabShape(geometry.row, geometry.compact, rightEdge: size.width),
       Path()..addRect(geometry.viewport),
     );
 
@@ -286,7 +286,7 @@ class _SidebarSurfacePainter extends CustomPainter {
       canvas.save();
       canvas.clipRect(Rect.fromLTRB(0, geometry.viewport.top,
         size.width - _glassOutlineWidth, geometry.viewport.bottom), doAntiAlias: false);
-      canvas.drawPath(_tabShape(geometry.row, geometry.compact), _outlinePaint());
+      canvas.drawPath(_tabShape(geometry.row, geometry.compact, rightEdge: size.width), _outlinePaint());
       canvas.restore();
     }
   }
