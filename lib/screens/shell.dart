@@ -288,12 +288,13 @@ class _SidebarSurfacePainter extends CustomPainter {
 
     if (tab != null && geometry != null) {
       canvas.drawPath(tab, Paint()..shader = _lightGlass.createShader(bounds));
-      // Omit the right closing edge of the tab; the frame joins here.
-      canvas.save();
-      canvas.clipRect(Rect.fromLTRB(0, geometry.viewport.top,
-        size.width - _glassOutlineWidth, geometry.viewport.bottom), doAntiAlias: false);
-      canvas.drawPath(_tabShape(geometry.row, geometry.compact, rightEdge: size.width), _outlinePaint());
-      canvas.restore();
+      // Draw the complete tab outline, including its right-hand closing
+      // edge. The workspace frame is opened at the same height, so this
+      // edge meets it cleanly instead of leaving a broken outline.
+      canvas.drawPath(
+        _tabShape(geometry.row, geometry.compact, rightEdge: size.width),
+        _outlinePaint(),
+      );
     }
   }
 
