@@ -243,10 +243,16 @@ class _SidebarSurfacePainter extends CustomPainter {
     final innerRect = panel.deflate(_glassInset);
     final inner = Path()..addRRect(RRect.fromRectAndRadius(innerRect, const Radius.circular(21)));
     final geometry = bridgeSpan.value;
+    // The menu viewport determines only the visible vertical range.
+    // Do not clip horizontally to the ListView width: the glass tab must
+    // continue through the sidebar's trailing gap and meet the workspace.
+    final bridgeClip = geometry == null
+        ? null
+        : Rect.fromLTRB(-2, geometry.viewport.top, size.width + 2, geometry.viewport.bottom);
     final Path? tab = geometry == null ? null : Path.combine(
       ui.PathOperation.intersect,
       _tabShape(geometry.row, geometry.compact, rightEdge: size.width),
-      Path()..addRect(geometry.viewport),
+      Path()..addRect(bridgeClip!),
     );
 
     // Neither the rim nor the interior may remain beneath the glass tab.
